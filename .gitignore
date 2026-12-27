@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases & generated artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.png
+!docs/*.png
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
