@@ -1,0 +1,78 @@
+"""Tests for the Citizen Checker Web UI, /log/tree, /verify, and /demo/tamper."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from log_server.app import create_app
+
+
+@pytest.fixture()
+def client() -> TestClient:
+    app = create_app(dept_db_path=":memory:", log_db_path=":memory:")
+    return TestClient(app)
+
+
+def test_ui_routes_serve_static_assets(client: TestClient) -> None:
+    root_resp = client.get("/")
+    assert root_resp.status_code == 200
+    assert "Bharat Trust Log" in root_resp.text
+    assert "merkle-svg" in root_resp.text
+
+    ui_resp = client.get("/ui/")
+    assert ui_resp.status_code == 200
+    assert "Bharat Trust Log" in ui_resp.text
+
+    css_resp = client.get("/ui/styles.css")
+    assert css_resp.status_code == 200
+    assert "--intact" in css_resp.text
+
+    js_resp = client.get("/ui/app.js")
+    assert js_resp.status_code == 200
+    assert "renderMerkleTree" in js_resp.text
+
+
+def test_log_tree_and_verify_tamper_reset_flow(client: TestClient) -> None:
+    tree_resp = client.get("/log/tree")
+    assert tree_resp.status_code == 200
+    tree = tree_resp.json()
+    assert tree["tree_size"] == 30
+    assert len(tree["entries"]) == 30
+    assert len(tree["levels"][0]) == 30
+    assert tree["levels"][-1] == [tree["root_hash"]]
+
+    first_id = tree["entries"][0]["record_id"]
+
+    # Initially INTACT
+    v1 = client.get(f"/verify/{first_id}")
+    assert v1.status_code == 200
+    v1_data = v1.json()
+    assert v1_data["verdict"] == "INTACT"
+    assert v1_data["expected_record_hash"] == v1_data["actual_record_hash"]
+    assert v1_data["expected_leaf_hash"] == v1_data["actual_leaf_hash"]
+
+    # Simulate insider tamper
+    tamper_resp = client.post("/demo/tamper", json={"record_id": first_id})
+    assert tamper_resp.status_code == 200
+    tamper_data = tamper_resp.json()
+    assert tamper_data["status"] == "tampered"
+    assert tamper_data["record_id"] == first_id
+    assert tamper_data["before_record_hash"] != tamper_data["after_record_hash"]
+
+    # Now CHANGED
+    v2 = client.get(f"/verify/{first_id}")
+    assert v2.status_code == 200
+    v2_data = v2.json()
+    assert v2_data["verdict"] == "CHANGED"
+    assert v2_data["expected_record_hash"] != v2_data["actual_record_hash"]
+    assert v2_data["expected_leaf_hash"] != v2_data["actual_leaf_hash"]
+
+    # Demo reset restores INTACT
+    reset_resp = client.post("/demo/reset")
+    assert reset_resp.status_code == 200
+    assert reset_resp.json()["status"] == "reset"
+
+    v3 = client.get(f"/verify/{first_id}")
+    assert v3.status_code == 200
+    assert v3.json()["verdict"] == "INTACT"

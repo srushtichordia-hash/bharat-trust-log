@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bharat Trust Log — Citizen Record Checker</title>
+  <link rel="stylesheet" href="/ui/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">BTL</div>
+      <div>
+        <h1>Bharat Trust Log</h1>
+        <p class="subtitle">Citizen Record Checker &amp; Merkle Tamper Visualizer</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <div class="meta-pill">
+        <span class="meta-label">Tree Size</span>
+        <strong id="tree-size">-</strong>
+      </div>
+      <div class="meta-pill">
+        <span class="meta-label">Signed Root</span>
+        <code id="root-hash-short">-</code>
+      </div>
+      <button id="btn-tamper" class="btn btn-danger" type="button">Simulate Tamper</button>
+      <button id="btn-reset" class="btn btn-secondary" type="button">Demo Reset</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="panel-header">
+        <h2>Department Records</h2>
+        <div class="dept-tabs" role="tablist">
+          <button class="tab active" data-dept="all" type="button">All</button>
+          <button class="tab" data-dept="land_records" type="button">Land</button>
+          <button class="tab" data-dept="rti_replies" type="button">RTI</button>
+          <button class="tab" data-dept="certificates" type="button">Certs</button>
+        </div>
+      </div>
+      <ul id="record-list" class="record-list"></ul>
+    </aside>
+
+    <section class="content">
+      <div id="verdict-card" class="card verdict-card">
+        <div class="verdict-top">
+          <div>
+            <span class="eyebrow" id="selected-dept">-</span>
+            <h2 id="selected-record-id">Select a record</h2>
+          </div>
+          <div id="verdict-badge" class="verdict-badge">-</div>
+        </div>
+        <p id="verdict-summary" class="verdict-summary">
+          Select any record from the left or click a leaf in the Merkle tree below.
+        </p>
+
+        <div class="hash-grid">
+          <div class="hash-box">
+            <span class="hash-label">Expected Record Hash (Public Log)</span>
+            <code id="expected-record-hash">-</code>
+          </div>
+          <div class="hash-box">
+            <span class="hash-label">Actual Record Hash (Dept DB)</span>
+            <code id="actual-record-hash">-</code>
+          </div>
+          <div class="hash-box">
+            <span class="hash-label">Expected Leaf Hash</span>
+            <code id="expected-leaf-hash">-</code>
+          </div>
+          <div class="hash-box">
+            <span class="hash-label">Actual Leaf Hash</span>
+            <code id="actual-leaf-hash">-</code>
+          </div>
+        </div>
+
+        <div class="payload-section">
+          <h3>Current Department Record Payload</h3>
+          <pre id="record-payload">{}</pre>
+        </div>
+      </div>
+
+      <div class="card tree-card">
+        <div class="tree-header">
+          <div>
+            <h2>Interactive Merkle Tree</h2>
+            <p class="tree-hint">
+              Click any leaf node to verify. Tampered records turn the path <strong>red all the way to the root</strong>.
+            </p>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><i class="dot dot-intact"></i> Verified Path</span>
+            <span class="legend-item"><i class="dot dot-changed"></i> Tampered Path</span>
+            <span class="legend-item"><i class="dot dot-sibling"></i> Sibling Proof</span>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="merkle-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Merkle Tree Visualization"></svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/ui/app.js"></script>
+</body>
+</html>
