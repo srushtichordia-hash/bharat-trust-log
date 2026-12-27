@@ -12,12 +12,14 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from nacl.signing import SigningKey
 from pydantic import BaseModel, Field
 
-from core.merkle import MerkleTree
-from core.models import compute_leaf_hash, compute_record_hash
-from core.signing import generate_keypair, sign_checkpoint
+from core.merkle import MerkleTree, verify_inclusion
+from core.models import EMPTY_ROOT, compute_leaf_hash, compute_record_hash, hash_node
+from core.signing import generate_keypair, sign_checkpoint, verify_checkpoint
 from log_server.dept_db import DeptDB
 from log_server.seed import generate_seed_records, load_departments_config
 
@@ -196,6 +198,32 @@ class CorrectRecordRequest(BaseModel):
     status: Literal["active", "superseded", "revoked"] = "active"
     issued_at: str | None = None
     salt: str | None = None
+
+
+class TamperDemoRequest(BaseModel):
+    record_id: str | None = None
+    payload: dict[str, Any] | None = None
+
+
+UI_DIR = Path(__file__).resolve().parent.parent / "verifier" / "ui"
+
+
+def _compute_merkle_levels(leaf_hashes: list[str]) -> list[list[str]]:
+    """Return Merkle tree levels from leaves (index 0) up to the root."""
+    if not leaf_hashes:
+        return [[EMPTY_ROOT]]
+    levels: list[list[str]] = [list(leaf_hashes)]
+    current = list(leaf_hashes)
+    while len(current) > 1:
+        nxt: list[str] = []
+        for i in range(0, len(current), 2):
+            if i + 1 < len(current):
+                nxt.append(hash_node(current[i], current[i + 1]))
+            else:
+                nxt.append(current[i])
+        levels.append(nxt)
+        current = nxt
+    return levels
 
 
 class LogServiceState:
@@ -431,6 +459,129 @@ def create_app(
             "tree_size": state.tree.size,
             "records_seeded": seeded_count,
         }
+
+    @app.post("/demo/tamper")
+    def demo_tamper(req: TamperDemoRequest | None = None) -> dict[str, Any]:
+        target_id = req.record_id if req and req.record_id else None
+        if target_id is None:
+            entries = state.log_store.list_entries(offset=0, limit=1)
+            if not entries:
+                raise HTTPException(status_code=404, detail="No records available to tamper")
+            target_id = entries[0]["record_id"]
+
+        rec = state.dept_db.get_record(target_id)
+        if rec is None:
+            raise HTTPException(status_code=404, detail=f"Record {target_id} not found")
+
+        leaf = state.log_store.get_by_record(target_id, rec["version"])
+        before_hash = compute_record_hash(rec["salt"], rec["payload"])
+
+        if req and req.payload is not None:
+            new_payload = req.payload
+        else:
+            new_payload = dict(rec["payload"])
+            if "owner" in new_payload:
+                new_payload["owner"] = "TAMPERED INSIDER"
+            elif "applicant" in new_payload:
+                new_payload["applicant"] = "TAMPERED INSIDER"
+            elif "holder" in new_payload:
+                new_payload["holder"] = "TAMPERED INSIDER"
+            else:
+                new_payload["tampered"] = True
+
+        updated = state.dept_db.tamper_record(
+            target_id, version=rec["version"], payload=new_payload
+        )
+        assert updated is not None
+        after_hash = compute_record_hash(updated["salt"], updated["payload"])
+        return {
+            "status": "tampered",
+            "record_id": target_id,
+            "seq": leaf["seq"] if leaf else None,
+            "before_record_hash": before_hash,
+            "after_record_hash": after_hash,
+            "record": updated,
+        }
+
+    @app.get("/log/tree")
+    def get_log_tree() -> dict[str, Any]:
+        entries = state.log_store.list_entries(offset=0, limit=10000)
+        leaf_hashes = [e["leaf_hash"] for e in entries]
+        return {
+            "tree_size": state.tree.size,
+            "root_hash": state.tree.root,
+            "levels": _compute_merkle_levels(leaf_hashes),
+            "entries": [
+                {
+                    "seq": e["seq"],
+                    "record_id": e["record_id"],
+                    "department": e["department"],
+                    "version": e["version"],
+                    "status": e["status"],
+                }
+                for e in entries
+            ],
+        }
+
+    @app.get("/verify/{record_id}")
+    def verify_record(record_id: str) -> dict[str, Any]:
+        rec = state.dept_db.get_record(record_id)
+        if rec is None:
+            raise HTTPException(status_code=404, detail=f"Record {record_id} not found")
+        leaf = state.log_store.get_by_record(record_id, rec["version"])
+        if leaf is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Public log entry for {record_id} v{rec['version']} not found",
+            )
+
+        seq = leaf["seq"]
+        actual_record_hash = compute_record_hash(rec["salt"], rec["payload"])
+        expected_record_hash = leaf["record_hash"]
+
+        temp_leaf = dict(leaf)
+        temp_leaf["record_hash"] = actual_record_hash
+        actual_leaf_hash = compute_leaf_hash(temp_leaf)
+        expected_leaf_hash = leaf["leaf_hash"]
+
+        proof = state.tree.inclusion_proof(seq)
+        checkpoint = state.current_checkpoint()
+
+        reasons: list[str] = []
+        if actual_record_hash != expected_record_hash:
+            reasons.append("Department DB record payload does not match Public Log record_hash")
+        if actual_leaf_hash != expected_leaf_hash:
+            reasons.append("Computed leaf hash does not match Public Log leaf_hash")
+        if not verify_checkpoint(checkpoint):
+            reasons.append("Checkpoint Ed25519 signature invalid")
+        if not verify_inclusion(
+            actual_leaf_hash, seq, state.tree.size, proof, checkpoint["root_hash"]
+        ):
+            reasons.append("Merkle inclusion proof failed for current department record")
+
+        return {
+            "record_id": record_id,
+            "seq": seq,
+            "verdict": "INTACT" if not reasons else "CHANGED",
+            "reasons": reasons,
+            "expected_record_hash": expected_record_hash,
+            "actual_record_hash": actual_record_hash,
+            "expected_leaf_hash": expected_leaf_hash,
+            "actual_leaf_hash": actual_leaf_hash,
+            "root_hash": checkpoint["root_hash"],
+            "tree_size": state.tree.size,
+            "record": rec,
+            "leaf": leaf,
+            "inclusion_proof": proof,
+            "checkpoint": checkpoint,
+        }
+
+    @app.get("/", include_in_schema=False)
+    def serve_ui_root() -> FileResponse:
+        return FileResponse(UI_DIR / "index.html")
+
+    if UI_DIR.exists():
+        app.mount("/ui", StaticFiles(directory=str(UI_DIR), html=True), name="ui")
 
     return app
 
