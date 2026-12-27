@@ -576,6 +576,10 @@ def create_app(
             "checkpoint": checkpoint,
         }
 
+    @app.get("/config/departments")
+    def get_departments_config() -> dict[str, Any]:
+        return {"departments": list(state.departments.values())}
+
     @app.get("/", include_in_schema=False)
     def serve_ui_root() -> FileResponse:
         return FileResponse(UI_DIR / "index.html")

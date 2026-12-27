@@ -19,6 +19,11 @@ def test_ui_routes_serve_static_assets(client: TestClient) -> None:
     assert root_resp.status_code == 200
     assert "Bharat Trust Log" in root_resp.text
     assert "merkle-svg" in root_resp.text
+    assert "Honest Limits" in root_resp.text
+    assert "What Bharat Trust Log Proves" in root_resp.text
+    assert "What It Does NOT Prove" in root_resp.text
+    assert "हिन्दी" in root_resp.text
+    assert "मराठी" in root_resp.text
 
     ui_resp = client.get("/ui/")
     assert ui_resp.status_code == 200
@@ -31,6 +36,22 @@ def test_ui_routes_serve_static_assets(client: TestClient) -> None:
     js_resp = client.get("/ui/app.js")
     assert js_resp.status_code == 200
     assert "renderMerkleTree" in js_resp.text
+    assert "अखंडित" in js_resp.text
+    assert "बदला हुआ" in js_resp.text
+    assert "अखंड" in js_resp.text
+    assert "बदललेले" in js_resp.text
+
+
+def test_departments_config_endpoint(client: TestClient) -> None:
+    resp = client.get("/config/departments")
+    assert resp.status_code == 200
+    depts = resp.json()["departments"]
+    assert len(depts) == 3
+    ids = {d["id"] for d in depts}
+    assert ids == {"land_records", "rti_replies", "certificates"}
+    for d in depts:
+        assert d["name_hi"]
+        assert d["name_mr"]
 
 
 def test_log_tree_and_verify_tamper_reset_flow(client: TestClient) -> None:

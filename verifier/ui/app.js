@@ -1,5 +1,136 @@
 (() => {
+  const I18N = {
+    en: {
+      title: "Bharat Trust Log",
+      subtitle: "Citizen Record Checker & Merkle Tamper Visualizer",
+      treeSize: "Tree Size",
+      signedRoot: "Signed Root",
+      tamperBtn: "Simulate Tamper",
+      resetBtn: "Demo Reset",
+      deptRecords: "Department Records",
+      tabAll: "All",
+      tabLand: "Land",
+      tabRti: "RTI",
+      tabCerts: "Certs",
+      intact: "INTACT",
+      changed: "CHANGED",
+      intactSummary:
+        "Cryptographic proof verified: Department DB record matches the signed Public Log Merkle root.",
+      changedSummaryPrefix: "TAMPER DETECTED: ",
+      expRec: "Expected Record Hash (Public Log)",
+      actRec: "Actual Record Hash (Dept DB)",
+      expLeaf: "Expected Leaf Hash",
+      actLeaf: "Actual Leaf Hash",
+      payloadTitle: "Current Department Record Payload",
+      treeTitle: "Interactive Merkle Tree",
+      treeHint:
+        "Click any leaf node to verify. Tampered records turn the path red all the way to the root.",
+      legIntact: "Verified Path",
+      legChanged: "Tampered Path",
+      legSibling: "Sibling Proof",
+      limitsTitle: "Honest Limits & Threat Model",
+      provesTitle: "What Bharat Trust Log Proves",
+      provesList: [
+        "Tamper-evident after logging: silent edits, deletions, or backdating are caught against the signed Merkle root.",
+        "Cryptographic inclusion & consistency: Ed25519 checkpoints and RFC 6962 proofs prevent silent history rewrites.",
+        "No PII in public log: personal payloads stay in the department DB; only salted SHA-256 hashes are public.",
+      ],
+      notProvesTitle: "What It Does NOT Prove",
+      notProvesList: [
+        "Cannot prove a record was true before it was first logged (initial issuance integrity relies on department authority).",
+        "An offline receipt/QR check proves inclusion in a trusted checkpoint, not current global consistency without a fresh witness.",
+        "Authorized versioned corrections (v2, revoked) are allowed and transparently appended as new leaves.",
+      ],
+    },
+    hi: {
+      title: "भारत ट्रस्ट लॉग",
+      subtitle: "नागरिक अभिलेख जांच और मर्कल छेड़छाड़ विज़ुअलाइज़र",
+      treeSize: "ट्री आकार",
+      signedRoot: "हस्ताक्षरित रूट",
+      tamperBtn: "छेड़छाड़ का अनुकरण करें",
+      resetBtn: "डेमो रीसेट",
+      deptRecords: "विभागीय अभिलेख",
+      tabAll: "सभी",
+      tabLand: "भूमि",
+      tabRti: "आरटीआई",
+      tabCerts: "प्रमाणपत्र",
+      intact: "अखंडित",
+      changed: "बदला हुआ",
+      intactSummary:
+        "क्रिप्टोग्राफ़िक प्रमाण सत्यापित: विभागीय डेटाबेस अभिलेख हस्ताक्षरित पब्लिक लॉग मर्कल रूट से मेल खाता है।",
+      changedSummaryPrefix: "छेड़छाड़ पकड़ी गई: ",
+      expRec: "अपेक्षित अभिलेख हैश (पब्लिक लॉग)",
+      actRec: "वास्तविक अभिलेख हैश (विभागीय DB)",
+      expLeaf: "अपेक्षित लीफ हैश",
+      actLeaf: "वास्तविक लीफ हैश",
+      payloadTitle: "वर्तमान विभागीय अभिलेख विवरण",
+      treeTitle: "इंटरैक्टिव मर्कल ट्री",
+      treeHint:
+        "सत्यापित करने के लिए किसी भी लीफ नोड पर क्लिक करें। छेड़छाड़ होने पर रूट तक पूरा पथ लाल हो जाता है।",
+      legIntact: "सत्यापित पथ",
+      legChanged: "छेड़छाड़ पथ",
+      legSibling: "सिबलिंग प्रमाण",
+      limitsTitle: "ईमानदार सीमाएं और खतरा मॉडल",
+      provesTitle: "भारत ट्रस्ट लॉग क्या सिद्ध करता है",
+      provesList: [
+        "लॉगिंग के बाद छेड़छाड़-रोधी: किसी भी गुप्त बदलाव, विलोपन या बैकडेटिंग को हस्ताक्षरित मर्कल रूट से पकड़ा जाता है।",
+        "क्रिप्टोग्राफ़िक समावेशन और संगति: Ed25519 चेकपॉइंट और RFC 6962 प्रमाण इतिहास को चुपचाप बदलने से रोकते हैं।",
+        "पब्लिक लॉग में कोई व्यक्तिगत डेटा नहीं: केवल सॉल्टेड SHA-256 हैश सार्वजनिक होते हैं।",
+      ],
+      notProvesTitle: "यह क्या सिद्ध नहीं करता है",
+      notProvesList: [
+        "यह सिद्ध नहीं कर सकता कि पहली बार लॉग होने से पहले कोई अभिलेख सत्य था।",
+        "ऑफ़लाइन रसीद/QR जांच केवल विश्वसनीय चेकपॉइंट में समावेशन सिद्ध करती है, वर्तमान वैश्विक संगति नहीं।",
+        "अधिकृत संशोधित संस्करण (v2, निरस्त) पारदर्शी रूप से नए लीफ के रूप में जोड़े जाते हैं।",
+      ],
+    },
+    mr: {
+      title: "भारत ट्रस्ट लॉग",
+      subtitle: "नागरी अभिलेख तपासणी आणि मर्कल छेडछाड दर्शक",
+      treeSize: "ट्री आकार",
+      signedRoot: "स्वाक्षरीकृत रूट",
+      tamperBtn: "छेडछाड अनुकरण करा",
+      resetBtn: "डेमो रीसेट",
+      deptRecords: "विभागीय अभिलेख",
+      tabAll: "सर्व",
+      tabLand: "भूमी",
+      tabRti: "माहिती",
+      tabCerts: "प्रमाणपत्र",
+      intact: "अखंड",
+      changed: "बदललेले",
+      intactSummary:
+        "क्रिप्टोग्राफिक पुरावा पडताळला: विभागीय डेटाबेस अभिलेख स्वाक्षरीकृत पब्लिक लॉग मर्कल रूटशी जुळतो.",
+      changedSummaryPrefix: "छेडछाड आढळली: ",
+      expRec: "अपेक्षित अभिलेख हॅश (पब्लिक लॉग)",
+      actRec: "प्रत्यक्ष अभिलेख हॅश (विभागीय DB)",
+      expLeaf: "अपेक्षित लीफ हॅश",
+      actLeaf: "प्रत्यक्ष लीफ हॅश",
+      payloadTitle: "सध्याचा विभागीय अभिलेख तपशील",
+      treeTitle: "परस्परसंवादी मर्कल ट्री",
+      treeHint:
+        "पडताळणीसाठी कोणत्याही लीफ नोडवर क्लिक करा. छेडछाड झाल्यास रूटपर्यंतचा संपूर्ण मार्ग लाल होतो.",
+      legIntact: "पडताळलेला मार्ग",
+      legChanged: "छेडछाड मार्ग",
+      legSibling: "सिबलिंग पुरावा",
+      limitsTitle: "प्रामाणिक मर्यादा आणि धोका मॉडेल",
+      provesTitle: "भारत ट्रस्ट लॉग काय सिद्ध करतो",
+      provesList: [
+        "नोंदणीनंतर छेडछाड-प्रतिरोधक: कोणताही गुप्त बदल, डिलीट किंवा बॅकडेटिंग स्वाक्षरीकृत मर्कल रूटद्वारे पकडले जाते.",
+        "क्रिप्टोग्राफिक समावेश आणि सुसंगतता: Ed25519 चेकपॉइंट्स आणि RFC 6962 पुरावे इतिहास बदलण्यापासून रोखतात.",
+        "पब्लिक लॉगमध्ये वैयक्तिक माहिती नाही: फक्त सॉल्टेड SHA-256 हॅश सार्वजनिक केले जातात.",
+      ],
+      notProvesTitle: "हे काय सिद्ध करत नाही",
+      notProvesList: [
+        "प्रथम नोंदणी होण्यापूर्वी अभिलेख खरा होता हे हे सिद्ध करू शकत नाही.",
+        "ऑफलाइन पावती/QR तपासणी केवळ विश्वासार्ह चेकपॉइंटमधील समावेश सिद्ध करते, सध्याची जागतिक सुसंगतता नाही.",
+        "अधिकृत नवीन आवृत्त्या (v2, रद्द) पारदर्शकपणे नवीन लीफ म्हणून जोडल्या जातात.",
+      ],
+    },
+  };
+
   const state = {
+    lang: "en",
+    departments: {},
     entries: [],
     levels: [],
     selectedRecordId: null,
@@ -8,6 +139,30 @@
   };
 
   const els = {
+    uiTitle: document.getElementById("ui-title"),
+    uiSubtitle: document.getElementById("ui-subtitle"),
+    lblTreeSize: document.getElementById("lbl-tree-size"),
+    lblSignedRoot: document.getElementById("lbl-signed-root"),
+    lblDeptRecords: document.getElementById("lbl-dept-records"),
+    tabAll: document.getElementById("tab-all"),
+    tabLand: document.getElementById("tab-land"),
+    tabRti: document.getElementById("tab-rti"),
+    tabCerts: document.getElementById("tab-certs"),
+    lblExpRec: document.getElementById("lbl-exp-rec"),
+    lblActRec: document.getElementById("lbl-act-rec"),
+    lblExpLeaf: document.getElementById("lbl-exp-leaf"),
+    lblActLeaf: document.getElementById("lbl-act-leaf"),
+    lblPayload: document.getElementById("lbl-payload"),
+    lblTreeTitle: document.getElementById("lbl-tree-title"),
+    lblTreeHint: document.getElementById("lbl-tree-hint"),
+    lblLegIntact: document.getElementById("lbl-leg-intact"),
+    lblLegChanged: document.getElementById("lbl-leg-changed"),
+    lblLegSibling: document.getElementById("lbl-leg-sibling"),
+    lblLimitsTitle: document.getElementById("lbl-limits-title"),
+    lblProvesTitle: document.getElementById("lbl-proves-title"),
+    lblNotProvesTitle: document.getElementById("lbl-not-proves-title"),
+    listProves: document.getElementById("list-proves"),
+    listNotProves: document.getElementById("list-not-proves"),
     treeSize: document.getElementById("tree-size"),
     rootHashShort: document.getElementById("root-hash-short"),
     recordList: document.getElementById("record-list"),
@@ -35,6 +190,50 @@
     return res.json();
   }
 
+  function getDeptLabel(deptId) {
+    const d = state.departments[deptId];
+    if (!d) return deptId;
+    if (state.lang === "hi" && d.name_hi) return d.name_hi;
+    if (state.lang === "mr" && d.name_mr) return d.name_mr;
+    return d.name || deptId;
+  }
+
+  function applyLanguage(lang) {
+    state.lang = lang;
+    const t = I18N[lang] || I18N.en;
+    els.uiTitle.textContent = t.title;
+    els.uiSubtitle.textContent = t.subtitle;
+    els.lblTreeSize.textContent = t.treeSize;
+    els.lblSignedRoot.textContent = t.signedRoot;
+    els.btnTamper.textContent = t.tamperBtn;
+    els.btnReset.textContent = t.resetBtn;
+    els.lblDeptRecords.textContent = t.deptRecords;
+    els.tabAll.textContent = t.tabAll;
+    els.tabLand.textContent = t.tabLand;
+    els.tabRti.textContent = t.tabRti;
+    els.tabCerts.textContent = t.tabCerts;
+    els.lblExpRec.textContent = t.expRec;
+    els.lblActRec.textContent = t.actRec;
+    els.lblExpLeaf.textContent = t.expLeaf;
+    els.lblActLeaf.textContent = t.actLeaf;
+    els.lblPayload.textContent = t.payloadTitle;
+    els.lblTreeTitle.textContent = t.treeTitle;
+    els.lblTreeHint.textContent = t.treeHint;
+    els.lblLegIntact.textContent = t.legIntact;
+    els.lblLegChanged.textContent = t.legChanged;
+    els.lblLegSibling.textContent = t.legSibling;
+    els.lblLimitsTitle.textContent = t.limitsTitle;
+    els.lblProvesTitle.textContent = t.provesTitle;
+    els.lblNotProvesTitle.textContent = t.notProvesTitle;
+
+    els.listProves.innerHTML = t.provesList.map((item) => `<li>${item}</li>`).join("");
+    els.listNotProves.innerHTML = t.notProvesList.map((item) => `<li>${item}</li>`).join("");
+
+    if (state.verification) {
+      renderVerification(state.verification);
+    }
+  }
+
   function renderRecordList() {
     els.recordList.innerHTML = "";
     const filtered = state.entries.filter(
@@ -59,16 +258,17 @@
   function renderVerification(v) {
     state.verification = v;
     const isIntact = v.verdict === "INTACT";
+    const t = I18N[state.lang] || I18N.en;
 
-    els.selectedDept.textContent = v.leaf.department;
+    els.selectedDept.textContent = getDeptLabel(v.leaf.department);
     els.selectedRecordId.textContent = `${v.record_id} (seq #${v.seq})`;
-    els.verdictBadge.textContent = v.verdict;
+    els.verdictBadge.textContent = isIntact ? t.intact : t.changed;
     els.verdictBadge.className = `verdict-badge ${isIntact ? "intact" : "changed"}`;
     els.verdictCard.className = `card verdict-card ${isIntact ? "is-intact" : "is-changed"}`;
 
     els.verdictSummary.textContent = isIntact
-      ? "Cryptographic proof verified: Department DB record matches the signed Public Log Merkle root."
-      : `TAMPER DETECTED: ${v.reasons.join(" | ")}`;
+      ? t.intactSummary
+      : `${t.changedSummaryPrefix}${v.reasons.join(" | ")}`;
 
     els.expectedRecordHash.textContent = v.expected_record_hash;
     els.actualRecordHash.textContent = v.actual_record_hash;
@@ -147,7 +347,6 @@
 
     const ns = "http://www.w3.org/2000/svg";
 
-    // Draw edges first
     for (let lvl = 0; lvl < numLevels - 1; lvl++) {
       for (let i = 0; i < levels[lvl].length; i++) {
         const parentIdx = Math.floor(i / 2);
@@ -169,7 +368,6 @@
       }
     }
 
-    // Draw nodes
     for (let lvl = 0; lvl < numLevels; lvl++) {
       for (let i = 0; i < levels[lvl].length; i++) {
         const key = `${lvl}:${i}`;
@@ -230,21 +428,35 @@
     renderVerification(v);
   }
 
-  async function loadTree(keepSelection = true) {
-    const tree = await api("/log/tree");
+  async function loadInitial() {
+    const [deptCfg, tree] = await Promise.all([
+      api("/config/departments"),
+      api("/log/tree"),
+    ]);
+    for (const d of deptCfg.departments) {
+      state.departments[d.id] = d;
+    }
     state.entries = tree.entries;
     state.levels = tree.levels;
     els.treeSize.textContent = String(tree.tree_size);
     els.rootHashShort.textContent = `${tree.root_hash.slice(0, 16)}...`;
 
-    if (!keepSelection || !state.selectedRecordId) {
-      state.selectedRecordId = tree.entries.length ? tree.entries[0].record_id : null;
+    if (!state.selectedRecordId && tree.entries.length) {
+      state.selectedRecordId = tree.entries[0].record_id;
     }
     renderRecordList();
     if (state.selectedRecordId) {
       await selectRecord(state.selectedRecordId);
     }
   }
+
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      applyLanguage(btn.dataset.lang);
+    });
+  });
 
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -268,10 +480,18 @@
 
   els.btnReset.addEventListener("click", async () => {
     await api("/demo/reset", { method: "POST" });
-    await loadTree(true);
+    const tree = await api("/log/tree");
+    state.entries = tree.entries;
+    state.levels = tree.levels;
+    els.treeSize.textContent = String(tree.tree_size);
+    els.rootHashShort.textContent = `${tree.root_hash.slice(0, 16)}...`;
+    renderRecordList();
+    if (state.selectedRecordId) {
+      await selectRecord(state.selectedRecordId);
+    }
   });
 
-  loadTree(false).catch((err) => {
+  loadInitial().catch((err) => {
     els.verdictSummary.textContent = `Error loading Bharat Trust Log: ${err.message}`;
   });
 })();
