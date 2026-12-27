@@ -70,6 +70,29 @@ body {
   gap: 0.65rem;
 }
 
+.lang-switch {
+  display: inline-flex;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: var(--primary);
+  color: #fff;
+}
+
 .meta-pill {
   background: #1e293b;
   border: 1px solid #334155;
@@ -387,4 +410,48 @@ body {
 
 .tree-node {
   cursor: pointer;
+}
+
+.limits-card h2 {
+  margin: 0 0 0.85rem 0;
+  font-size: 1.05rem;
+}
+
+.limits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.limits-col {
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+}
+
+.limits-proves {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.limits-not-proves {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.limits-col h3 {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.limits-col ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.limits-col li {
+  margin-bottom: 0.35rem;
 }

@@ -11,17 +11,22 @@
     <div class="brand">
       <div class="brand-badge">BTL</div>
       <div>
-        <h1>Bharat Trust Log</h1>
-        <p class="subtitle">Citizen Record Checker &amp; Merkle Tamper Visualizer</p>
+        <h1 id="ui-title">Bharat Trust Log</h1>
+        <p class="subtitle" id="ui-subtitle">Citizen Record Checker &amp; Merkle Tamper Visualizer</p>
       </div>
     </div>
     <div class="topbar-meta">
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button class="lang-btn active" data-lang="en" type="button">EN</button>
+        <button class="lang-btn" data-lang="hi" type="button">हिन्दी</button>
+        <button class="lang-btn" data-lang="mr" type="button">मराठी</button>
+      </div>
       <div class="meta-pill">
-        <span class="meta-label">Tree Size</span>
+        <span class="meta-label" id="lbl-tree-size">Tree Size</span>
         <strong id="tree-size">-</strong>
       </div>
       <div class="meta-pill">
-        <span class="meta-label">Signed Root</span>
+        <span class="meta-label" id="lbl-signed-root">Signed Root</span>
         <code id="root-hash-short">-</code>
       </div>
       <button id="btn-tamper" class="btn btn-danger" type="button">Simulate Tamper</button>
@@ -32,12 +37,12 @@
   <main class="layout">
     <aside class="sidebar">
       <div class="panel-header">
-        <h2>Department Records</h2>
+        <h2 id="lbl-dept-records">Department Records</h2>
         <div class="dept-tabs" role="tablist">
-          <button class="tab active" data-dept="all" type="button">All</button>
-          <button class="tab" data-dept="land_records" type="button">Land</button>
-          <button class="tab" data-dept="rti_replies" type="button">RTI</button>
-          <button class="tab" data-dept="certificates" type="button">Certs</button>
+          <button class="tab active" data-dept="all" type="button" id="tab-all">All</button>
+          <button class="tab" data-dept="land_records" type="button" id="tab-land">Land</button>
+          <button class="tab" data-dept="rti_replies" type="button" id="tab-rti">RTI</button>
+          <button class="tab" data-dept="certificates" type="button" id="tab-certs">Certs</button>
         </div>
       </div>
       <ul id="record-list" class="record-list"></ul>
@@ -58,25 +63,25 @@
 
         <div class="hash-grid">
           <div class="hash-box">
-            <span class="hash-label">Expected Record Hash (Public Log)</span>
+            <span class="hash-label" id="lbl-exp-rec">Expected Record Hash (Public Log)</span>
             <code id="expected-record-hash">-</code>
           </div>
           <div class="hash-box">
-            <span class="hash-label">Actual Record Hash (Dept DB)</span>
+            <span class="hash-label" id="lbl-act-rec">Actual Record Hash (Dept DB)</span>
             <code id="actual-record-hash">-</code>
           </div>
           <div class="hash-box">
-            <span class="hash-label">Expected Leaf Hash</span>
+            <span class="hash-label" id="lbl-exp-leaf">Expected Leaf Hash</span>
             <code id="expected-leaf-hash">-</code>
           </div>
           <div class="hash-box">
-            <span class="hash-label">Actual Leaf Hash</span>
+            <span class="hash-label" id="lbl-act-leaf">Actual Leaf Hash</span>
             <code id="actual-leaf-hash">-</code>
           </div>
         </div>
 
         <div class="payload-section">
-          <h3>Current Department Record Payload</h3>
+          <h3 id="lbl-payload">Current Department Record Payload</h3>
           <pre id="record-payload">{}</pre>
         </div>
       </div>
@@ -84,19 +89,41 @@
       <div class="card tree-card">
         <div class="tree-header">
           <div>
-            <h2>Interactive Merkle Tree</h2>
-            <p class="tree-hint">
-              Click any leaf node to verify. Tampered records turn the path <strong>red all the way to the root</strong>.
+            <h2 id="lbl-tree-title">Interactive Merkle Tree</h2>
+            <p class="tree-hint" id="lbl-tree-hint">
+              Click any leaf node to verify. Tampered records turn the path red all the way to the root.
             </p>
           </div>
           <div class="legend">
-            <span class="legend-item"><i class="dot dot-intact"></i> Verified Path</span>
-            <span class="legend-item"><i class="dot dot-changed"></i> Tampered Path</span>
-            <span class="legend-item"><i class="dot dot-sibling"></i> Sibling Proof</span>
+            <span class="legend-item"><i class="dot dot-intact"></i> <span id="lbl-leg-intact">Verified Path</span></span>
+            <span class="legend-item"><i class="dot dot-changed"></i> <span id="lbl-leg-changed">Tampered Path</span></span>
+            <span class="legend-item"><i class="dot dot-sibling"></i> <span id="lbl-leg-sibling">Sibling Proof</span></span>
           </div>
         </div>
         <div class="svg-wrap">
           <svg id="merkle-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Merkle Tree Visualization"></svg>
+        </div>
+      </div>
+
+      <div class="card limits-card" id="honest-limits-panel">
+        <h2 id="lbl-limits-title">Honest Limits &amp; Threat Model</h2>
+        <div class="limits-grid">
+          <div class="limits-col limits-proves">
+            <h3 id="lbl-proves-title">What Bharat Trust Log Proves</h3>
+            <ul id="list-proves">
+              <li>Tamper-evident after logging: silent edits, deletions, or backdating are caught against the signed Merkle root.</li>
+              <li>Cryptographic inclusion &amp; consistency: Ed25519 checkpoints and RFC 6962 proofs prevent silent history rewrites.</li>
+              <li>No PII in public log: personal payloads stay in the department DB; only salted SHA-256 hashes are public.</li>
+            </ul>
+          </div>
+          <div class="limits-col limits-not-proves">
+            <h3 id="lbl-not-proves-title">What It Does NOT Prove</h3>
+            <ul id="list-not-proves">
+              <li>Cannot prove a record was true before it was first logged (initial issuance integrity relies on department authority).</li>
+              <li>An offline receipt/QR check proves inclusion in a trusted checkpoint, not current global consistency without a fresh witness.</li>
+              <li>Authorized versioned corrections (v2, revoked) are allowed and transparently appended as new leaves.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
