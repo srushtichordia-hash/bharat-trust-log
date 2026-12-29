@@ -72,7 +72,10 @@
             <span class="eyebrow" id="selected-dept">-</span>
             <h2 id="selected-record-id">Select a record</h2>
           </div>
-          <div id="verdict-badge" class="verdict-badge">-</div>
+          <div class="verdict-actions">
+            <button id="btn-legal-v2" class="btn btn-primary" type="button">Issue Legal Correction (v2)</button>
+            <div id="verdict-badge" class="verdict-badge">-</div>
+          </div>
         </div>
         <p id="verdict-summary" class="verdict-summary">
           Select any record from the left or click a leaf in the Merkle tree below.
@@ -97,9 +100,15 @@
           </div>
         </div>
 
-        <div class="payload-section">
-          <h3 id="lbl-payload">Current Department Record Payload</h3>
-          <pre id="record-payload">{}</pre>
+        <div class="glass-wall-grid">
+          <div class="payload-section">
+            <h3 id="lbl-payload">Department DB (Private Record)</h3>
+            <pre id="record-payload">{}</pre>
+          </div>
+          <div class="payload-section">
+            <h3 id="lbl-public-log">Public Log Entry (Zero PII — Hashes Only)</h3>
+            <pre id="public-log-entry">{}</pre>
+          </div>
         </div>
       </div>
 

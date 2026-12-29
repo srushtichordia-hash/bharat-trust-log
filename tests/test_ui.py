@@ -128,3 +128,25 @@ def test_watchdog_status_endpoint_intact_tamper_reset(tmp_path) -> None:
     clean = client.get("/watchdog/status").json()
     assert clean["status"] == "INTACT"
     assert clean["alert_count"] == 0
+
+
+def test_legal_v2_correction_keeps_watchdog_intact(tmp_path) -> None:
+    app = create_app(
+        dept_db_path=tmp_path / "dept.db",
+        log_db_path=tmp_path / "log.db",
+    )
+    client = TestClient(app)
+
+    res = client.post(
+        "/dept/records/LAND-PUNE-0001/correct",
+        json={"payload": {"plot": "Plot 1", "owner": "Meera Deshmukh"}, "status": "active"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["record"]["version"] == 2
+    assert body["leaf"]["prev_record_hash"] is not None
+
+    wd = client.get("/watchdog/status").json()
+    assert wd["status"] == "INTACT"
+    assert wd["alert_count"] == 0
+    assert wd["checked_records"] == 31
