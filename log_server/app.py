@@ -638,6 +638,13 @@ def create_app(
 
         return verify_receipt_offline(receipt)
 
+    @app.post("/bench/run")
+    def run_benchmark_endpoint(records: int = 100_000) -> dict[str, Any]:
+        from bench.benchmark import run_benchmark
+
+        bounded = max(100, min(records, 200_000))
+        return run_benchmark(n_records=bounded)
+
     @app.get("/watchdog/status")
     def watchdog_status() -> dict[str, Any]:
         entries = state.log_store.list_entries(offset=0, limit=10000)

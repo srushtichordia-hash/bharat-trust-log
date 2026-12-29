@@ -215,9 +215,14 @@
   <section id="view-bench" class="view-panel" hidden>
     <div class="panel-shell">
       <div class="card">
-        <h2>1,00,000-Record Scale Benchmark</h2>
-        <p class="verdict-summary">Verify inclusion proof latency against a 1,00,000-record Merkle tree (&lt; 2.0s target).</p>
-        <div id="bench-container"></div>
+        <div class="verdict-top">
+          <div>
+            <h2>1,00,000-Record Scale Benchmark</h2>
+            <p class="verdict-summary">Build a 1,00,000-record Merkle tree live and verify inclusion proof + Ed25519 checkpoint under 2.0 seconds.</p>
+          </div>
+          <button id="btn-run-bench" class="btn btn-primary" type="button">Run 1,00,000-Record Benchmark</button>
+        </div>
+        <div id="bench-container" class="arena-scorecard" hidden></div>
       </div>
     </div>
   </section>

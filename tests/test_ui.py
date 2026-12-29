@@ -193,3 +193,18 @@ def test_qr_png_and_offline_verify_endpoint(tmp_path) -> None:
     bad = client.post("/verify/offline", json=receipt)
     assert bad.status_code == 200
     assert bad.json()["verdict"] == "CHANGED"
+
+
+def test_bench_run_endpoint(tmp_path) -> None:
+    app = create_app(
+        dept_db_path=tmp_path / "dept.db",
+        log_db_path=tmp_path / "log.db",
+    )
+    client = TestClient(app)
+
+    res = client.post("/bench/run?records=500")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["n_records"] == 500
+    assert data["all_verified"] is True
+    assert data["target_under_2s"] is True
