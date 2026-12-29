@@ -42,17 +42,14 @@ pre {
   font-variant-numeric: tabular-nums;
 }
 
-/* Fixed Top Navigation */
+/* Sticky Top Navigation (never overlaps content at any width) */
 .topbar {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
   width: 100%;
   z-index: 50;
   padding: 10px 24px;
-  background: rgba(204, 213, 174, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--sage);
   border-bottom: 1px solid rgba(1, 71, 46, 0.14);
 }
 
@@ -171,7 +168,7 @@ pre {
 /* Compact Civic Hero & Telemetry Bar (#ccd5ae Sage) */
 .hero-band {
   background: var(--sage);
-  padding: 76px 24px 22px;
+  padding: 20px 24px 22px;
 }
 
 .hero-inner {
@@ -421,8 +418,6 @@ pre {
 
 .sidebar {
   padding: 16px;
-  position: sticky;
-  top: 72px;
 }
 
 .sidebar-top {
