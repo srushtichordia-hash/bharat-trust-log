@@ -641,7 +641,7 @@
             <div class="kpi-box kpi-good"><span>Caught</span><strong>${res.caught}</strong></div>
             <div class="kpi-box"><span>Missed</span><strong>${res.missed}</strong></div>
             <div class="kpi-box kpi-good"><span>False Alarms</span><strong>${res.false_alarms} / ${res.clean_trials}</strong></div>
-            <div class="kpi-box"><span>Duration</span><strong>${res.duration_seconds ?? res.duration_sec}s</strong></div>
+            <div class="kpi-box"><span>Duration</span><strong>${res.elapsed_seconds ?? res.duration_seconds ?? res.duration_sec}s</strong></div>
           </div>
           <table class="arena-table">
             <thead><tr><th>Attack Vector</th><th>Trials</th><th>Caught</th><th>Missed</th></tr></thead>
