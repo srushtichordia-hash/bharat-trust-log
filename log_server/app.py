@@ -636,6 +636,19 @@ def create_app(
         img.save(buf, format="PNG")
         return Response(content=buf.getvalue(), media_type="image/png")
 
+    @app.post("/log/qr/render")
+    def render_qr_from_receipt(receipt: dict[str, Any]) -> Response:
+        import io
+        import qrcode
+        from fastapi.responses import Response
+        from verifier.qr_gen import encode_compact_receipt
+
+        compact = encode_compact_receipt(receipt)
+        img = qrcode.make(compact)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        return Response(content=buf.getvalue(), media_type="image/png")
+
     @app.post("/verify/offline")
     def verify_offline_payload(receipt: dict[str, Any]) -> dict[str, Any]:
         from verifier.cli_verify import verify_receipt_offline

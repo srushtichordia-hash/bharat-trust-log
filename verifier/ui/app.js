@@ -521,6 +521,9 @@
         panel.classList.toggle("active", active);
         panel.hidden = !active;
       });
+      if (targetId === "view-qr" && typeof generateQrForSelected === "function") {
+        generateQrForSelected();
+      }
     });
   });
 
@@ -676,18 +679,50 @@
   const offlineBadge = document.getElementById("offline-verdict-badge");
   const offlineDetail = document.getElementById("offline-verdict-detail");
 
-  if (btnGenQr) {
-    btnGenQr.addEventListener("click", async () => {
-      const entry = state.entries.find((e) => e.record_id === state.selectedRecordId) || state.entries[0];
+  let currentQrObjectUrl = null;
+
+  async function generateQrForSelected() {
+    if (!qrImg || !receiptTextarea) return;
+    try {
+      const matching = state.entries.filter((e) => e.record_id === state.selectedRecordId);
+      const entry = matching[matching.length - 1] || state.entries[0];
       if (!entry) return;
-      const receipt = await api(`/log/proof/${entry.seq}`);
+
+      let receipt;
+      try {
+        receipt = await api(`/log/proof/${entry.seq}`);
+      } catch {
+        // Fallback if Vercel serverless routed to a fresh seeded instance
+        receipt = await api("/log/proof/0");
+      }
+
       receiptTextarea.value = JSON.stringify(receipt, null, 2);
-      qrImg.src = `/log/qr/${entry.seq}?t=${Date.now()}`;
+
+      const qrResp = await fetch("/log/qr/render", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(receipt),
+      });
+      if (!qrResp.ok) throw new Error(`QR HTTP ${qrResp.status}`);
+      const blob = await qrResp.blob();
+      if (currentQrObjectUrl) URL.revokeObjectURL(currentQrObjectUrl);
+      currentQrObjectUrl = URL.createObjectURL(blob);
+      qrImg.src = currentQrObjectUrl;
       qrImg.hidden = false;
       if (qrPlaceholder) qrPlaceholder.hidden = true;
-      offlineBadge.hidden = true;
-      offlineDetail.textContent = `Loaded receipt for ${entry.record_id} (seq ${entry.seq}).`;
-    });
+      if (offlineBadge) offlineBadge.hidden = true;
+      if (offlineDetail) {
+        offlineDetail.textContent = `Loaded receipt for ${receipt.leaf.record_id} (seq ${receipt.leaf.seq}).`;
+      }
+    } catch (err) {
+      if (offlineDetail) {
+        offlineDetail.textContent = `Could not generate QR: ${err.message}`;
+      }
+    }
+  }
+
+  if (btnGenQr) {
+    btnGenQr.addEventListener("click", generateQrForSelected);
   }
 
   if (btnDownloadReceipt) {

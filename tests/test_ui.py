@@ -208,3 +208,16 @@ def test_bench_run_endpoint(tmp_path) -> None:
     assert data["n_records"] == 500
     assert data["all_verified"] is True
     assert data["target_under_2s"] is True
+
+
+def test_qr_render_from_receipt_endpoint(tmp_path) -> None:
+    app = create_app(
+        dept_db_path=tmp_path / "dept.db",
+        log_db_path=tmp_path / "log.db",
+    )
+    client = TestClient(app)
+    receipt = client.get("/log/proof/0").json()
+    res = client.post("/log/qr/render", json=receipt)
+    assert res.status_code == 200
+    assert res.headers["content-type"] == "image/png"
+    assert res.content[:8] == b"\x89PNG\r\n\x1a\n"
