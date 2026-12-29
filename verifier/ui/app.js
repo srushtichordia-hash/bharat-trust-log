@@ -695,4 +695,32 @@
       }
     });
   }
+
+  // Issue #18: Live 1,00,000-Record Benchmark
+  const btnRunBench = document.getElementById("btn-run-bench");
+  const benchContainer = document.getElementById("bench-container");
+  if (btnRunBench && benchContainer) {
+    btnRunBench.addEventListener("click", async () => {
+      btnRunBench.disabled = true;
+      const origText = btnRunBench.textContent;
+      btnRunBench.textContent = "Benchmarking 1,00,000 records...";
+      try {
+        const res = await api("/bench/run?records=100000", { method: "POST" });
+        benchContainer.hidden = false;
+        benchContainer.innerHTML = `
+          <div class="arena-kpis">
+            <div class="kpi-box"><span>Total Records</span><strong>${res.n_records.toLocaleString()}</strong></div>
+            <div class="kpi-box"><span>Tree Build</span><strong>${res.tree_build_seconds}s</strong></div>
+            <div class="kpi-box"><span>Proof Size</span><strong>${res.proof_hash_count} hashes</strong></div>
+            <div class="kpi-box kpi-good"><span>Avg Verify</span><strong>${res.verify_ms} ms</strong></div>
+            <div class="kpi-box kpi-good"><span>Target &lt; 2,000ms</span><strong>${res.target_under_2s ? "PASS" : "FAIL"}</strong></div>
+          </div>
+          <p class="verdict-summary">Signed Root: <code>${res.root_hash}</code> · All sampled proofs verified: <strong>${res.all_verified}</strong></p>
+        `;
+      } finally {
+        btnRunBench.disabled = false;
+        btnRunBench.textContent = origText;
+      }
+    });
+  }
 })();
