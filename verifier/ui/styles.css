@@ -60,7 +60,13 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+}
+
+@media (min-width: 1020px) {
+  .topbar-inner {
+    flex-wrap: nowrap;
+  }
 }
 
 .brand {
@@ -220,9 +226,15 @@ pre {
   gap: 12px;
 }
 
+@media (min-width: 960px) {
+  .status-strip-inner {
+    flex-wrap: nowrap;
+  }
+}
+
 .watchdog-banner {
   flex: 1;
-  min-width: 280px;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -288,7 +300,8 @@ pre {
 .kpi-strip {
   display: flex;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .kpi-chip {
@@ -377,6 +390,9 @@ pre {
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
   }
 }
 
@@ -669,8 +685,14 @@ pre {
 
 .hash-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .hash-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .hash-box {

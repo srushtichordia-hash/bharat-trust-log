@@ -417,7 +417,7 @@
           fill = isChanged ? "#dc2626" : "#16a34a";
           radius = lvl === numLevels - 1 ? 12 : 9;
         } else if (isSibling) {
-          fill = "#2563eb";
+          fill = "#d96b27";
           radius = 8;
         }
 
