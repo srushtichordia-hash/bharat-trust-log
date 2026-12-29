@@ -35,7 +35,11 @@ def _utc_now() -> str:
 
 def get_default_log_db_path() -> Path:
     env_path = os.environ.get("BHARAT_LOG_DB")
-    return Path(env_path) if env_path else DEFAULT_LOG_DB_PATH
+    if env_path:
+        return Path(env_path)
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/bharat-trust-log/public_log.db")
+    return DEFAULT_LOG_DB_PATH
 
 
 class PublicLogStore:

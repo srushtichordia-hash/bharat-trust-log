@@ -24,7 +24,11 @@ _ALLOWED_UPDATE_FIELDS = {
 
 def get_default_dept_db_path() -> Path:
     env_path = os.environ.get("BHARAT_DEPT_DB")
-    return Path(env_path) if env_path else DEFAULT_DEPT_DB_PATH
+    if env_path:
+        return Path(env_path)
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/bharat-trust-log/dept_records.db")
+    return DEFAULT_DEPT_DB_PATH
 
 
 class DeptDB:
