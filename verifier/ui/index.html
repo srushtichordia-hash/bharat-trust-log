@@ -159,9 +159,23 @@
   <section id="view-arena" class="view-panel" hidden>
     <div class="panel-shell">
       <div class="card">
-        <h2>Attack Arena (6 Attack Vectors · 1,000-Trial Stress Test)</h2>
-        <p class="verdict-summary">Trigger individual tampering attacks or run the 1,000-trial Attack Arena directly from the dashboard.</p>
-        <div id="arena-container"></div>
+        <div class="verdict-top">
+          <div>
+            <h2>Attack Arena (6 Attack Vectors · 1,000-Trial Stress Test)</h2>
+            <p class="verdict-summary">Trigger individual tampering attacks or run the 1,000-trial Attack Arena directly from the dashboard.</p>
+          </div>
+          <button id="btn-run-arena" class="btn btn-primary" type="button">Run 1,000-Attack Stress Test</button>
+        </div>
+        <div id="arena-container" class="arena-grid">
+          <button class="btn btn-danger arena-attack-btn" data-attack="edit" type="button">1. Edit Record</button>
+          <button class="btn btn-danger arena-attack-btn" data-attack="delete" type="button">2. Delete Record</button>
+          <button class="btn btn-danger arena-attack-btn" data-attack="backdate" type="button">3. Backdate Record</button>
+          <button class="btn btn-danger arena-attack-btn" data-attack="rebuild_tree" type="button">4. Rebuild Entire Tree</button>
+          <button class="btn btn-danger arena-attack-btn" data-attack="split_view" type="button">5. Split-View Equivocation</button>
+          <button class="btn btn-danger arena-attack-btn" data-attack="forge_signature" type="button">6. Forge Signature</button>
+        </div>
+        <div id="arena-single-result" class="arena-result" hidden></div>
+        <div id="arena-scorecard" class="arena-scorecard" hidden></div>
       </div>
     </div>
   </section>

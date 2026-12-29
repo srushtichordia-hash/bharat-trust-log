@@ -150,3 +150,23 @@ def test_legal_v2_correction_keeps_watchdog_intact(tmp_path) -> None:
     assert wd["status"] == "INTACT"
     assert wd["alert_count"] == 0
     assert wd["checked_records"] == 31
+
+
+def test_arena_endpoints_single_and_batch(tmp_path) -> None:
+    app = create_app(
+        dept_db_path=tmp_path / "dept.db",
+        log_db_path=tmp_path / "log.db",
+    )
+    client = TestClient(app)
+
+    single = client.post("/arena/attack/rebuild_tree")
+    assert single.status_code == 200
+    assert single.json()["caught"] is True
+
+    batch = client.post("/arena/run?trials=12&clean_trials=2")
+    assert batch.status_code == 200
+    data = batch.json()
+    assert data["total_attacks"] == 12
+    assert data["caught"] == 12
+    assert data["missed"] == 0
+    assert data["false_alarms"] == 0
