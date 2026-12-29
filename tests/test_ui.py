@@ -97,3 +97,34 @@ def test_log_tree_and_verify_tamper_reset_flow(client: TestClient) -> None:
     v3 = client.get(f"/verify/{first_id}")
     assert v3.status_code == 200
     assert v3.json()["verdict"] == "INTACT"
+
+
+def test_watchdog_status_endpoint_intact_tamper_reset(tmp_path) -> None:
+    app = create_app(
+        dept_db_path=tmp_path / "dept.db",
+        log_db_path=tmp_path / "log.db",
+    )
+    client = TestClient(app)
+
+    res = client.get("/watchdog/status")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "INTACT"
+    assert data["checked_records"] == 30
+    assert data["alert_count"] == 0
+
+    tamper_res = client.post("/demo/tamper", json={"record_id": "LAND-PUNE-0001"})
+    assert tamper_res.status_code == 200
+
+    alarm_res = client.get("/watchdog/status")
+    assert alarm_res.status_code == 200
+    alarm = alarm_res.json()
+    assert alarm["status"] == "ALARM"
+    assert alarm["alert_count"] == 1
+    assert alarm["alerts"][0]["type"] == "EDIT"
+    assert alarm["alerts"][0]["record_id"] == "LAND-PUNE-0001"
+
+    client.post("/demo/reset")
+    clean = client.get("/watchdog/status").json()
+    assert clean["status"] == "INTACT"
+    assert clean["alert_count"] == 0
