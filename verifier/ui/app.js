@@ -801,17 +801,4 @@
       window.print();
     });
   }
-
-  // Subtle parallax scroll depth (speed factor 0.05) on floating organic cards
-  window.addEventListener(
-    "scroll",
-    () => {
-      const y = window.scrollY * 0.05;
-      document.querySelectorAll(".organic-card").forEach((card, i) => {
-        const dir = i % 2 === 0 ? 1 : -1;
-        card.style.marginTop = `${(y * dir).toFixed(1)}px`;
-      });
-    },
-    { passive: true }
-  );
 })();
