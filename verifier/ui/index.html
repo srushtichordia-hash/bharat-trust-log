@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/ui/styles.css?v=23" />
+  <link rel="stylesheet" href="/ui/styles.css?v=24" />
 </head>
 <body class="selection-red">
   <!-- Red Noir Global Background -->
@@ -17,12 +17,12 @@
     <div class="noir-grid"></div>
   </div>
 
-  <!-- Floating Pill Navbar -->
+  <!-- Clean Single-Row Floating Pill Navbar -->
   <header class="topbar no-print">
     <nav class="pill-nav" aria-label="Primary navigation">
       <div class="brand">
         <div class="brand-diamond" aria-hidden="true"></div>
-        <div>
+        <div class="brand-text">
           <div class="brand-row">
             <h1 id="ui-title">Bharat Trust Log</h1>
             <span class="brand-pill">GW-4</span>
@@ -47,14 +47,12 @@
         <button id="btn-open-issue" class="shiny-cta" type="button">
           <span class="shiny-cta-label">+ Issue Record</span>
         </button>
-        <button id="btn-tamper" class="btn btn-danger-outline" type="button">Simulate Tamper</button>
-        <button id="btn-reset" class="btn btn-ghost" type="button">Demo Reset</button>
       </div>
     </nav>
   </header>
 
   <main class="page-shell">
-    <!-- Watchdog & Telemetry Strip -->
+    <!-- Watchdog Telemetry & Demo Control Bar -->
     <section class="status-strip no-print">
       <div id="watchdog-banner" class="watchdog-banner watchdog-intact" role="status" aria-live="polite">
         <div class="watchdog-left">
@@ -70,19 +68,21 @@
         <span id="watchdog-count" class="watchdog-count">30 checked · 0 alerts</span>
       </div>
 
-      <div class="kpi-strip">
+      <div class="telemetry-right">
         <div class="kpi-chip">
-          <span class="meta-label" id="lbl-tree-size">Merkle Tree Size</span>
+          <span class="meta-label" id="lbl-tree-size">Tree Size</span>
           <strong id="tree-size">-</strong>
         </div>
         <div class="kpi-chip">
-          <span class="meta-label" id="lbl-signed-root">Ed25519 Signed Root</span>
+          <span class="meta-label" id="lbl-signed-root">Signed Root</span>
           <code id="root-hash-short">-</code>
         </div>
+        <button id="btn-tamper" class="btn btn-danger-outline" type="button">Simulate Tamper</button>
+        <button id="btn-reset" class="btn btn-ghost" type="button">Demo Reset</button>
       </div>
     </section>
 
-    <!-- View 1: Citizen Checker -->
+    <!-- Page 1: Citizen Checker -->
     <section id="view-checker" class="view-panel active no-print">
       <div class="layout">
         <aside class="sidebar">
@@ -209,93 +209,138 @@
       </div>
     </section>
 
-    <!-- View 2: Attack Arena -->
+    <!-- Page 2: Attack Arena -->
     <section id="view-arena" class="view-panel no-print" hidden>
-      <div class="panel-shell">
-        <div class="card">
-          <div class="verdict-top">
-            <div>
-              <span class="eyebrow">Live Adversarial Testing</span>
-              <h2>Attack Arena (6 Attack Vectors · 1,000-Trial Stress Test)</h2>
-              <p class="verdict-summary">Trigger individual tampering attacks or run the 1,000-trial Attack Arena directly from the dashboard.</p>
-            </div>
-            <button id="btn-run-arena" class="shiny-cta" type="button">
-              <span class="shiny-cta-label">Run 1,000-Attack Stress Test</span>
-            </button>
+      <div class="page-header-card card">
+        <div class="verdict-top">
+          <div>
+            <span class="eyebrow">Adversarial Verification Lab</span>
+            <h2 class="page-title">Attack Arena · 6 Vectors × 1,000 Trials</h2>
+            <p class="verdict-summary">Simulate real-world insider &amp; server attacks individually, or run a 1,000-trial randomized stress test to prove zero missed attacks and zero false alarms.</p>
           </div>
-          <div id="arena-container" class="arena-grid">
-            <button class="btn btn-danger-outline arena-attack-btn" data-attack="edit" type="button">1. Edit Record</button>
-            <button class="btn btn-danger-outline arena-attack-btn" data-attack="delete" type="button">2. Delete Record</button>
-            <button class="btn btn-danger-outline arena-attack-btn" data-attack="backdate" type="button">3. Backdate Record</button>
-            <button class="btn btn-danger-outline arena-attack-btn" data-attack="rebuild_tree" type="button">4. Rebuild Entire Tree</button>
-            <button class="btn btn-danger-outline arena-attack-btn" data-attack="split_view" type="button">5. Split-View Equivocation</button>
-            <button class="btn btn-danger-outline arena-attack-btn" data-attack="forge_signature" type="button">6. Forge Signature</button>
-          </div>
-          <div id="arena-single-result" class="arena-result" hidden></div>
-          <div id="arena-scorecard" class="arena-scorecard" hidden></div>
+          <button id="btn-run-arena" class="shiny-cta" type="button">
+            <span class="shiny-cta-label">Run 1,000-Attack Stress Test</span>
+          </button>
         </div>
       </div>
+
+      <div id="arena-container" class="bento-3col">
+        <div class="attack-card card">
+          <span class="attack-num">01</span>
+          <h3>Silent DB Edit</h3>
+          <p>Modifies an owner name directly in SQLite after logging.</p>
+          <button class="btn btn-danger-outline arena-attack-btn" data-attack="edit" type="button">Launch Edit Attack</button>
+        </div>
+        <div class="attack-card card">
+          <span class="attack-num">02</span>
+          <h3>Record Deletion</h3>
+          <p>Deletes a logged RTI reply from the department database.</p>
+          <button class="btn btn-danger-outline arena-attack-btn" data-attack="delete" type="button">Launch Delete Attack</button>
+        </div>
+        <div class="attack-card card">
+          <span class="attack-num">03</span>
+          <h3>Timestamp Backdate</h3>
+          <p>Alters the issuance date of a certificate in the DB.</p>
+          <button class="btn btn-danger-outline arena-attack-btn" data-attack="backdate" type="button">Launch Backdate Attack</button>
+        </div>
+        <div class="attack-card card">
+          <span class="attack-num">04</span>
+          <h3>Rebuild Entire Tree</h3>
+          <p>Rewrites history and rebuilds a fresh Merkle tree from scratch.</p>
+          <button class="btn btn-danger-outline arena-attack-btn" data-attack="rebuild_tree" type="button">Launch Rebuild Attack</button>
+        </div>
+        <div class="attack-card card">
+          <span class="attack-num">05</span>
+          <h3>Split-View Equivocation</h3>
+          <p>Serves two citizens conflicting signed roots for the same size.</p>
+          <button class="btn btn-danger-outline arena-attack-btn" data-attack="split_view" type="button">Launch Split-View</button>
+        </div>
+        <div class="attack-card card">
+          <span class="attack-num">06</span>
+          <h3>Forged Checkpoint Key</h3>
+          <p>Signs a fake Merkle root using an unauthorized Ed25519 key.</p>
+          <button class="btn btn-danger-outline arena-attack-btn" data-attack="forge_signature" type="button">Launch Key Forge</button>
+        </div>
+      </div>
+
+      <div id="arena-single-result" class="arena-result" hidden></div>
+      <div id="arena-scorecard" class="card arena-scorecard" hidden></div>
     </section>
 
-    <!-- View 3: Offline QR & Receipt -->
+    <!-- Page 3: Offline QR & Receipt -->
     <section id="view-qr" class="view-panel" hidden>
-      <div class="panel-shell">
-        <div class="card printable-receipt" id="printable-receipt">
-          <div class="verdict-top no-print">
-            <div>
-              <span class="eyebrow">Zero-Trust Citizen Proof</span>
-              <h2>Offline QR Receipt &amp; Standalone Verifier</h2>
-              <p class="verdict-summary">Generate a QR receipt for the selected record, print an official certificate, or edit the JSON below to test offline tamper detection.</p>
-            </div>
+      <div class="card printable-receipt" id="printable-receipt">
+        <div class="verdict-top no-print">
+          <div>
+            <span class="eyebrow">Zero-Trust Citizen Proof</span>
+            <h2 class="page-title">Offline QR Receipt &amp; Standalone Verifier</h2>
+            <p class="verdict-summary">Generate a portable QR receipt for the selected record, print an official paper certificate, or edit the JSON below to test offline tamper detection.</p>
+          </div>
+          <div class="verdict-actions">
+            <button id="btn-gen-qr" class="btn btn-primary" type="button">Generate QR Receipt</button>
+            <button id="btn-print-receipt" class="btn btn-secondary" type="button">Print / Save PDF</button>
+            <button id="btn-download-receipt" class="btn btn-ghost" type="button">Download JSON</button>
+          </div>
+        </div>
+
+        <div class="print-only-header">
+          <h2>Bharat Trust Log — Official Citizen Verification Receipt</h2>
+          <p id="print-receipt-meta">Record ID: -</p>
+        </div>
+
+        <div id="qr-container" class="qr-layout">
+          <div class="qr-preview-box">
+            <img id="qr-img" alt="Offline Verification QR Code" hidden />
+            <p id="qr-placeholder" class="verdict-summary">Click "Generate QR Receipt" to render the offline QR code.</p>
+            <span id="qr-caption" class="qr-caption"></span>
+          </div>
+          <div class="qr-verifier-box no-print">
+            <label for="receipt-json" class="hash-label">Signed Receipt JSON (Editable for Tamper Test)</label>
+            <textarea id="receipt-json" class="receipt-textarea" rows="12" placeholder="Receipt JSON will appear here..."></textarea>
             <div class="verdict-actions">
-              <button id="btn-gen-qr" class="btn btn-primary" type="button">Generate QR Receipt</button>
-              <button id="btn-print-receipt" class="btn btn-secondary" type="button">Print / Save PDF</button>
-              <button id="btn-download-receipt" class="btn btn-ghost" type="button">Download JSON</button>
+              <button id="btn-verify-offline" class="btn btn-primary" type="button">Verify Offline</button>
+              <span id="offline-verdict-badge" class="verdict-badge" hidden>-</span>
             </div>
-          </div>
-
-          <div class="print-only-header">
-            <h2>Bharat Trust Log — Official Citizen Verification Receipt</h2>
-            <p id="print-receipt-meta">Record ID: -</p>
-          </div>
-
-          <div id="qr-container" class="qr-layout">
-            <div class="qr-preview-box">
-              <img id="qr-img" alt="Offline Verification QR Code" hidden />
-              <p id="qr-placeholder" class="verdict-summary">Click "Generate QR Receipt" to render the offline QR code.</p>
-              <span id="qr-caption" class="qr-caption"></span>
-            </div>
-            <div class="qr-verifier-box no-print">
-              <label for="receipt-json" class="hash-label">Signed Receipt JSON (Editable for Tamper Test)</label>
-              <textarea id="receipt-json" class="receipt-textarea" rows="11" placeholder="Receipt JSON will appear here..."></textarea>
-              <div class="verdict-actions">
-                <button id="btn-verify-offline" class="btn btn-primary" type="button">Verify Offline</button>
-                <span id="offline-verdict-badge" class="verdict-badge" hidden>-</span>
-              </div>
-              <p id="offline-verdict-detail" class="verdict-summary"></p>
-            </div>
+            <p id="offline-verdict-detail" class="verdict-summary"></p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- View 4: 100k Benchmark -->
+    <!-- Page 4: 100k Benchmark -->
     <section id="view-bench" class="view-panel no-print" hidden>
-      <div class="panel-shell">
-        <div class="card">
-          <div class="verdict-top">
-            <div>
-              <span class="eyebrow">Production Scalability</span>
-              <h2>1,00,000-Record Scale Benchmark</h2>
-              <p class="verdict-summary">Build a 1,00,000-record Merkle tree live and verify inclusion proof + Ed25519 checkpoint under 2.0 seconds.</p>
-            </div>
-            <button id="btn-run-bench" class="shiny-cta" type="button">
-              <span class="shiny-cta-label">Run 1,00,000-Record Benchmark</span>
-            </button>
+      <div class="card page-header-card">
+        <div class="verdict-top">
+          <div>
+            <span class="eyebrow">O(log N) Production Scalability</span>
+            <h2 class="page-title">1,00,000-Record Merkle Benchmark</h2>
+            <p class="verdict-summary">Prove sub-second verification at scale: build a 1,00,000-leaf Merkle tree live and verify inclusion + Ed25519 signature under the 2.0s SLA.</p>
           </div>
-          <div id="bench-container" class="arena-scorecard" hidden></div>
+          <button id="btn-run-bench" class="shiny-cta" type="button">
+            <span class="shiny-cta-label">Run 1,00,000-Record Benchmark</span>
+          </button>
         </div>
       </div>
+
+      <div class="bento-3col">
+        <div class="card bench-info-card">
+          <span class="eyebrow">1. Compact Proof</span>
+          <h3>~17 Hashes Total</h3>
+          <p class="verdict-summary">Verifying 1 record out of 1,00,000 requires only log₂(N) ≈ 17 sibling hashes—small enough to fit inside a QR code.</p>
+        </div>
+        <div class="card bench-info-card">
+          <span class="eyebrow">2. Batch Signing</span>
+          <h3>1 Ed25519 Checkpoint</h3>
+          <p class="verdict-summary">Instead of 1,00,000 expensive signatures, only the single top Merkle root is signed per batch.</p>
+        </div>
+        <div class="card bench-info-card">
+          <span class="eyebrow">3. Sub-Millisecond Verify</span>
+          <h3>&lt; 2,000ms SLA</h3>
+          <p class="verdict-summary">Citizen devices verify inclusion + signature in ~0.3ms without scanning or downloading the database.</p>
+        </div>
+      </div>
+
+      <div id="bench-container" class="card arena-scorecard" hidden></div>
     </section>
   </main>
 
@@ -339,6 +384,6 @@
     </div>
   </div>
 
-  <script src="/ui/app.js?v=22"></script>
+  <script src="/ui/app.js?v=24"></script>
 </body>
 </html>
