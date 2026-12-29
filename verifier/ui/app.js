@@ -580,17 +580,28 @@
   });
 
   els.btnReset.addEventListener("click", async () => {
-    await api("/demo/reset", { method: "POST" });
-    const tree = await api("/log/tree");
-    state.entries = tree.entries;
-    state.levels = tree.levels;
-    els.treeSize.textContent = String(tree.tree_size);
-    els.rootHashShort.textContent = `${tree.root_hash.slice(0, 16)}...`;
-    renderRecordList();
-    if (state.selectedRecordId) {
-      await selectRecord(state.selectedRecordId);
+    els.btnReset.disabled = true;
+    try {
+      await api("/demo/reset", { method: "POST" });
+      const tree = await api("/log/tree");
+      state.entries = tree.entries;
+      state.levels = tree.levels;
+      els.treeSize.textContent = String(tree.tree_size);
+      els.rootHashShort.textContent = `${tree.root_hash.slice(0, 16)}...`;
+      const navBadge = document.getElementById("nav-record-badge");
+      if (navBadge) navBadge.textContent = String(tree.tree_size);
+      const stillExists = tree.entries.some((e) => e.record_id === state.selectedRecordId);
+      if (!stillExists && tree.entries.length) {
+        state.selectedRecordId = tree.entries[0].record_id;
+      }
+      renderRecordList();
+      if (state.selectedRecordId) {
+        await selectRecord(state.selectedRecordId);
+      }
+      await refreshWatchdogStatus();
+    } finally {
+      els.btnReset.disabled = false;
     }
-    await refreshWatchdogStatus();
   });
 
   loadInitial().catch((err) => {
