@@ -42,17 +42,6 @@ pre {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle 2% paper grain (non-intrusive) */
-.noise-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  opacity: 0.02;
-  pointer-events: none;
-  z-index: 999;
-}
-
 /* Fixed Top Navigation */
 .topbar {
   position: fixed;
