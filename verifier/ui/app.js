@@ -397,7 +397,7 @@
         line.setAttribute("y2", p2.y);
         line.setAttribute(
           "stroke",
-          onPath ? (isChanged ? "#ef233c" : "#10b981") : "rgba(255, 255, 255, 0.16)"
+          onPath ? (isChanged ? "#b42318" : "#01472e") : "rgba(1, 71, 46, 0.2)"
         );
         line.setAttribute("stroke-width", onPath ? "3" : "1.2");
         svg.appendChild(line);
@@ -411,13 +411,13 @@
         const onPath = pathSet.has(key);
         const isSibling = siblingSet.has(key);
 
-        let fill = "#52525b";
+        let fill = "#ccd5ae";
         let radius = lvl === 0 ? 7 : 8;
         if (onPath) {
-          fill = isChanged ? "#ef233c" : "#10b981";
+          fill = isChanged ? "#b42318" : "#01472e";
           radius = lvl === numLevels - 1 ? 12 : 9;
         } else if (isSibling) {
-          fill = "#f59e0b";
+          fill = "#a3b18a";
           radius = 8;
         }
 
@@ -426,7 +426,7 @@
         circle.setAttribute("cy", y);
         circle.setAttribute("r", radius);
         circle.setAttribute("fill", fill);
-        circle.setAttribute("stroke", "#09090b");
+        circle.setAttribute("stroke", "#fefae0");
         circle.setAttribute("stroke-width", "1.8");
         circle.classList.add("tree-node");
 
@@ -449,7 +449,7 @@
           label.setAttribute("text-anchor", "middle");
           label.setAttribute("font-size", "11");
           label.setAttribute("font-weight", "700");
-          label.setAttribute("fill", onPath && isChanged ? "#ef233c" : "#f4f4f5");
+          label.setAttribute("fill", onPath && isChanged ? "#b42318" : "#01472e");
           label.textContent = onPath && isChanged ? "ROOT (MISMATCH)" : "SIGNED ROOT";
           svg.appendChild(label);
         }
@@ -472,16 +472,20 @@
     if (!banner) return;
     const status = await api("/watchdog/status");
     if (status.status === "INTACT") {
-      banner.className = "watchdog-banner watchdog-intact";
-      title.textContent = `WATCHDOG: ALL ${status.checked_records} RECORDS INTACT`;
-      detail.textContent = "Department DB matches signed Public Log Merkle root";
+      banner.classList.remove("watchdog-alarm");
+      banner.classList.add("watchdog-intact");
+      title.textContent = `ALL ${status.checked_records} INTACT`;
+      detail.textContent = "Dept DB matches signed log";
     } else {
-      banner.className = "watchdog-banner watchdog-alarm";
+      banner.classList.remove("watchdog-intact");
+      banner.classList.add("watchdog-alarm");
       const first = status.alerts[0];
-      title.textContent = `WATCHDOG ALARM: ${status.alert_count} TAMPER DETECTED`;
-      detail.textContent = `${first.type} on ${first.record_id} (seq ${first.seq}) — ${first.detail}`;
+      title.textContent = `${status.alert_count} TAMPER ALARM`;
+      detail.textContent = `${first.type} on ${first.record_id} (seq ${first.seq})`;
     }
     count.textContent = `${status.checked_records} checked · ${status.alert_count} alerts`;
+    const navBadge = document.getElementById("nav-record-badge");
+    if (navBadge) navBadge.textContent = String(status.checked_records);
   }
 
   async function loadInitial() {
@@ -797,4 +801,17 @@
       window.print();
     });
   }
+
+  // Subtle parallax scroll depth (speed factor 0.05) on floating organic cards
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY * 0.05;
+      document.querySelectorAll(".organic-card").forEach((card, i) => {
+        const dir = i % 2 === 0 ? 1 : -1;
+        card.style.marginTop = `${(y * dir).toFixed(1)}px`;
+      });
+    },
+    { passive: true }
+  );
 })();

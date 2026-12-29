@@ -6,343 +6,406 @@
   <title>Bharat Trust Log — Citizen Record Checker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/ui/styles.css?v=24" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/ui/styles.css?v=25" />
 </head>
-<body class="selection-red">
-  <!-- Red Noir Global Background -->
-  <div class="noir-bg no-print" aria-hidden="true">
-    <div class="noir-gradient"></div>
-    <div class="noir-glow"></div>
-    <div class="noir-grid"></div>
-  </div>
+<body>
+  <!-- Persistent 4% SVG Fractal Noise Overlay -->
+  <svg class="noise-overlay no-print" aria-hidden="true">
+    <filter id="grain-filter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#grain-filter)" />
+  </svg>
 
-  <!-- Clean Single-Row Floating Pill Navbar -->
+  <!-- Fixed Top Navigation -->
   <header class="topbar no-print">
-    <nav class="pill-nav" aria-label="Primary navigation">
-      <div class="brand">
-        <div class="brand-diamond" aria-hidden="true"></div>
-        <div class="brand-text">
-          <div class="brand-row">
-            <h1 id="ui-title">Bharat Trust Log</h1>
-            <span class="brand-pill">GW-4</span>
-          </div>
-          <p class="subtitle" id="ui-subtitle">Tamper-Evident Public Ledger</p>
-        </div>
+    <div class="topbar-inner">
+      <div class="brand-mark">
+        <span id="ui-title">- BHARAT TRUST LOG</span>
       </div>
 
-      <div class="nav-links" role="tablist" aria-label="Dashboard sections">
+      <nav class="pill-nav" role="tablist" aria-label="Dashboard sections">
         <button class="nav-tab active" data-view="view-checker" type="button" id="nav-checker">Citizen Checker</button>
         <button class="nav-tab" data-view="view-arena" type="button" id="nav-arena">Attack Arena</button>
         <button class="nav-tab" data-view="view-qr" type="button" id="nav-qr">Offline QR</button>
         <button class="nav-tab" data-view="view-bench" type="button" id="nav-bench">100k Bench</button>
-      </div>
+      </nav>
 
-      <div class="topbar-actions">
+      <div class="topbar-right">
         <div class="lang-switch" role="group" aria-label="Language selector">
           <button class="lang-btn active" data-lang="en" type="button">EN</button>
           <button class="lang-btn" data-lang="hi" type="button">हिन्दी</button>
           <button class="lang-btn" data-lang="mr" type="button">मराठी</button>
         </div>
-        <button id="btn-open-issue" class="shiny-cta" type="button">
-          <span class="shiny-cta-label">+ Issue Record</span>
+        <button id="btn-open-issue" class="nav-cta-pill" type="button">
+          <span>+ ISSUE</span>
+          <span id="nav-record-badge" class="count-badge">30</span>
         </button>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main class="page-shell">
-    <!-- Watchdog Telemetry & Demo Control Bar -->
-    <section class="status-strip no-print">
-      <div id="watchdog-banner" class="watchdog-banner watchdog-intact" role="status" aria-live="polite">
-        <div class="watchdog-left">
-          <span class="pulse-wrap" aria-hidden="true">
-            <span class="pulse-ping"></span>
-            <span class="watchdog-dot"></span>
-          </span>
-          <div>
-            <strong id="watchdog-title">WATCHDOG: ALL RECORDS INTACT</strong>
-            <span id="watchdog-detail" class="watchdog-detail">Auditing Department DB against signed Public Log</span>
-          </div>
-        </div>
-        <span id="watchdog-count" class="watchdog-count">30 checked · 0 alerts</span>
+  <!-- Hero & Live Watchdog Section (#ccd5ae Sage) -->
+  <section class="hero-band no-print">
+    <div class="hero-inner">
+      <div class="hero-display-wrap reveal-up">
+        <span class="hero-kicker" id="ui-subtitle">INCURSION 2027 · GLASS WALL · TAMPER-EVIDENT GOVTECH</span>
+        <h2 class="anton-hero" aria-label="Trust Log">TRUST LOG</h2>
       </div>
 
-      <div class="telemetry-right">
-        <div class="kpi-chip">
-          <span class="meta-label" id="lbl-tree-size">Tree Size</span>
-          <strong id="tree-size">-</strong>
+      <!-- Floating Organic Cards -->
+      <div class="floating-cards">
+        <div id="watchdog-banner" class="organic-card float-card-1 watchdog-intact" role="status" aria-live="polite">
+          <span class="organic-label">LIVE WATCHDOG</span>
+          <strong id="watchdog-title">ALL 30 INTACT</strong>
+          <span id="watchdog-detail" class="organic-sub">Dept DB matches signed log</span>
+          <span id="watchdog-count" class="organic-mono">0 alerts</span>
         </div>
-        <div class="kpi-chip">
-          <span class="meta-label" id="lbl-signed-root">Signed Root</span>
+
+        <div class="organic-card float-card-2">
+          <span class="organic-label" id="lbl-tree-size">MERKLE TREE</span>
+          <strong id="tree-size">30</strong>
+          <span class="organic-sub">RFC 6962 Leaves</span>
+        </div>
+
+        <div class="organic-card float-card-3">
+          <span class="organic-label" id="lbl-signed-root">ED25519 ROOT</span>
           <code id="root-hash-short">-</code>
-        </div>
-        <button id="btn-tamper" class="btn btn-danger-outline" type="button">Simulate Tamper</button>
-        <button id="btn-reset" class="btn btn-ghost" type="button">Demo Reset</button>
-      </div>
-    </section>
-
-    <!-- Page 1: Citizen Checker -->
-    <section id="view-checker" class="view-panel active no-print">
-      <div class="layout">
-        <aside class="sidebar">
-          <div class="panel-header">
-            <div class="sidebar-top">
-              <h2 id="lbl-dept-records">Department Records</h2>
-              <span id="record-count-pill" class="count-pill">30</span>
-            </div>
-            <div class="dept-tabs" role="tablist">
-              <button class="tab active" data-dept="all" type="button" id="tab-all">All</button>
-              <button class="tab" data-dept="land_records" type="button" id="tab-land">Land</button>
-              <button class="tab" data-dept="rti_replies" type="button" id="tab-rti">RTI</button>
-              <button class="tab" data-dept="certificates" type="button" id="tab-certs">Certs</button>
-            </div>
-          </div>
-          <ul id="record-list" class="record-list"></ul>
-        </aside>
-
-        <section class="content">
-          <div id="verdict-card" class="card verdict-card">
-            <div class="verdict-top">
-              <div>
-                <span class="eyebrow" id="selected-dept">-</span>
-                <h2 id="selected-record-id" class="record-heading">Select a record</h2>
-              </div>
-              <div class="verdict-actions">
-                <button id="btn-legal-v2" class="btn btn-secondary" type="button">Issue Legal Correction (v2)</button>
-                <div id="verdict-badge" class="verdict-badge">-</div>
-              </div>
-            </div>
-            <p id="verdict-summary" class="verdict-summary">
-              Select any record from the left or click a leaf in the Merkle tree below.
-            </p>
-
-            <div class="glass-wall-grid">
-              <div class="glass-card glass-private">
-                <div class="glass-card-head">
-                  <h3 id="lbl-payload">Department DB (Private Record)</h3>
-                  <span class="tag tag-neutral">Stored Locally</span>
-                </div>
-                <div id="record-kv" class="kv-list"></div>
-                <details class="raw-details">
-                  <summary>Raw JSON Payload</summary>
-                  <pre id="record-payload">{}</pre>
-                </details>
-              </div>
-
-              <div class="glass-card glass-public">
-                <div class="glass-card-head">
-                  <h3 id="lbl-public-log">Public Log Entry (Zero PII)</h3>
-                  <span class="tag tag-safe">Hashes Only · Public</span>
-                </div>
-                <div id="public-log-kv" class="kv-list"></div>
-                <details class="raw-details">
-                  <summary>Raw Public Leaf JSON</summary>
-                  <pre id="public-log-entry">{}</pre>
-                </details>
-              </div>
-            </div>
-
-            <div class="hash-diff-card">
-              <div class="hash-grid">
-                <div class="hash-box">
-                  <span class="hash-label" id="lbl-exp-rec">Expected Record Hash (Public Log)</span>
-                  <code id="expected-record-hash">-</code>
-                </div>
-                <div class="hash-box">
-                  <span class="hash-label" id="lbl-act-rec">Actual Record Hash (Dept DB)</span>
-                  <code id="actual-record-hash">-</code>
-                </div>
-                <div class="hash-box">
-                  <span class="hash-label" id="lbl-exp-leaf">Expected Leaf Hash</span>
-                  <code id="expected-leaf-hash">-</code>
-                </div>
-                <div class="hash-box">
-                  <span class="hash-label" id="lbl-act-leaf">Actual Leaf Hash</span>
-                  <code id="actual-leaf-hash">-</code>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card tree-card">
-            <div class="tree-header">
-              <div>
-                <h2 id="lbl-tree-title">Interactive Merkle Tree</h2>
-                <p class="tree-hint" id="lbl-tree-hint">
-                  Click any leaf node to verify. Tampered records turn the path red all the way to the root.
-                </p>
-              </div>
-              <div class="legend">
-                <span class="legend-item"><i class="dot dot-intact"></i> <span id="lbl-leg-intact">Verified Path</span></span>
-                <span class="legend-item"><i class="dot dot-changed"></i> <span id="lbl-leg-changed">Tampered Path</span></span>
-                <span class="legend-item"><i class="dot dot-sibling"></i> <span id="lbl-leg-sibling">Sibling Proof</span></span>
-              </div>
-            </div>
-            <div class="svg-wrap">
-              <svg id="merkle-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Merkle Tree Visualization"></svg>
-            </div>
-          </div>
-
-          <div class="card limits-card" id="honest-limits-panel">
-            <h2 id="lbl-limits-title">Honest Limits &amp; Threat Model</h2>
-            <div class="limits-grid">
-              <div class="limits-col limits-proves">
-                <h3 id="lbl-proves-title">What Bharat Trust Log Proves</h3>
-                <ul id="list-proves">
-                  <li>Tamper-evident after logging: silent edits, deletions, or backdating are caught against the signed Merkle root.</li>
-                  <li>Cryptographic inclusion &amp; consistency: Ed25519 checkpoints and RFC 6962 proofs prevent silent history rewrites.</li>
-                  <li>No PII in public log: personal payloads stay in the department DB; only salted SHA-256 hashes are public.</li>
-                </ul>
-              </div>
-              <div class="limits-col limits-not-proves">
-                <h3 id="lbl-not-proves-title">What It Does NOT Prove</h3>
-                <ul id="list-not-proves">
-                  <li>Cannot prove a record was true before it was first logged (initial issuance integrity relies on department authority).</li>
-                  <li>An offline receipt/QR check proves inclusion in a trusted checkpoint, not current global consistency without a fresh witness.</li>
-                  <li>Authorized versioned corrections (v2, revoked) are allowed and transparently appended as new leaves.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <!-- Page 2: Attack Arena -->
-    <section id="view-arena" class="view-panel no-print" hidden>
-      <div class="page-header-card card">
-        <div class="verdict-top">
-          <div>
-            <span class="eyebrow">Adversarial Verification Lab</span>
-            <h2 class="page-title">Attack Arena · 6 Vectors × 1,000 Trials</h2>
-            <p class="verdict-summary">Simulate real-world insider &amp; server attacks individually, or run a 1,000-trial randomized stress test to prove zero missed attacks and zero false alarms.</p>
-          </div>
-          <button id="btn-run-arena" class="shiny-cta" type="button">
-            <span class="shiny-cta-label">Run 1,000-Attack Stress Test</span>
-          </button>
+          <span class="organic-sub">Zero-PII Checkpoint</span>
         </div>
       </div>
 
-      <div id="arena-container" class="bento-3col">
-        <div class="attack-card card">
-          <span class="attack-num">01</span>
-          <h3>Silent DB Edit</h3>
-          <p>Modifies an owner name directly in SQLite after logging.</p>
-          <button class="btn btn-danger-outline arena-attack-btn" data-attack="edit" type="button">Launch Edit Attack</button>
-        </div>
-        <div class="attack-card card">
-          <span class="attack-num">02</span>
-          <h3>Record Deletion</h3>
-          <p>Deletes a logged RTI reply from the department database.</p>
-          <button class="btn btn-danger-outline arena-attack-btn" data-attack="delete" type="button">Launch Delete Attack</button>
-        </div>
-        <div class="attack-card card">
-          <span class="attack-num">03</span>
-          <h3>Timestamp Backdate</h3>
-          <p>Alters the issuance date of a certificate in the DB.</p>
-          <button class="btn btn-danger-outline arena-attack-btn" data-attack="backdate" type="button">Launch Backdate Attack</button>
-        </div>
-        <div class="attack-card card">
-          <span class="attack-num">04</span>
-          <h3>Rebuild Entire Tree</h3>
-          <p>Rewrites history and rebuilds a fresh Merkle tree from scratch.</p>
-          <button class="btn btn-danger-outline arena-attack-btn" data-attack="rebuild_tree" type="button">Launch Rebuild Attack</button>
-        </div>
-        <div class="attack-card card">
-          <span class="attack-num">05</span>
-          <h3>Split-View Equivocation</h3>
-          <p>Serves two citizens conflicting signed roots for the same size.</p>
-          <button class="btn btn-danger-outline arena-attack-btn" data-attack="split_view" type="button">Launch Split-View</button>
-        </div>
-        <div class="attack-card card">
-          <span class="attack-num">06</span>
-          <h3>Forged Checkpoint Key</h3>
-          <p>Signs a fake Merkle root using an unauthorized Ed25519 key.</p>
-          <button class="btn btn-danger-outline arena-attack-btn" data-attack="forge_signature" type="button">Launch Key Forge</button>
+      <div class="hero-bottom">
+        <p class="hero-desc">
+          Every government record receives a salted SHA-256 fingerprint in an add-only Merkle log. Secret edits turn the tree crimson; lawful updates link cleanly.
+        </p>
+        <div class="hero-controls">
+          <button id="btn-tamper" class="btn btn-danger" type="button">Simulate Tamper</button>
+          <button id="btn-reset" class="btn btn-secondary" type="button">Demo Reset</button>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div id="arena-single-result" class="arena-result" hidden></div>
-      <div id="arena-scorecard" class="card arena-scorecard" hidden></div>
-    </section>
+  <!-- Main Workspace Band (#e9edc9 Olive, 5rem top radius) -->
+  <main class="workspace-band">
+    <div class="workspace-inner">
+      <!-- Page 1: Citizen Checker -->
+      <section id="view-checker" class="view-panel active no-print">
+        <div class="section-head">
+          <h2 class="anton-section">CHECKER</h2>
+          <span class="section-meta">3 DEPARTMENTS · ZERO PII PUBLIC LOG</span>
+        </div>
 
-    <!-- Page 3: Offline QR & Receipt -->
-    <section id="view-qr" class="view-panel" hidden>
-      <div class="card printable-receipt" id="printable-receipt">
-        <div class="verdict-top no-print">
-          <div>
-            <span class="eyebrow">Zero-Trust Citizen Proof</span>
-            <h2 class="page-title">Offline QR Receipt &amp; Standalone Verifier</h2>
-            <p class="verdict-summary">Generate a portable QR receipt for the selected record, print an official paper certificate, or edit the JSON below to test offline tamper detection.</p>
+        <div class="layout">
+          <aside class="sidebar">
+            <div class="panel-header">
+              <div class="sidebar-top">
+                <h3 id="lbl-dept-records">Department Records</h3>
+                <span id="record-count-pill" class="count-pill">30</span>
+              </div>
+              <div class="dept-tabs" role="tablist">
+                <button class="tab active" data-dept="all" type="button" id="tab-all">All</button>
+                <button class="tab" data-dept="land_records" type="button" id="tab-land">Land</button>
+                <button class="tab" data-dept="rti_replies" type="button" id="tab-rti">RTI</button>
+                <button class="tab" data-dept="certificates" type="button" id="tab-certs">Certs</button>
+              </div>
+            </div>
+            <ul id="record-list" class="record-list"></ul>
+          </aside>
+
+          <section class="content">
+            <div id="verdict-card" class="card verdict-card">
+              <div class="verdict-top">
+                <div>
+                  <span class="eyebrow" id="selected-dept">-</span>
+                  <h2 id="selected-record-id" class="record-heading">Select a record</h2>
+                </div>
+                <div class="verdict-actions">
+                  <button id="btn-legal-v2" class="btn btn-secondary" type="button">Issue Legal Correction (v2)</button>
+                  <div id="verdict-badge" class="verdict-badge">-</div>
+                </div>
+              </div>
+              <p id="verdict-summary" class="verdict-summary">
+                Select any record from the left or click a leaf in the Merkle tree below.
+              </p>
+
+              <div class="glass-wall-grid">
+                <div class="glass-card">
+                  <div class="glass-card-head">
+                    <h3 id="lbl-payload">Department DB (Private Record)</h3>
+                    <span class="tag tag-neutral">Stored Locally</span>
+                  </div>
+                  <div id="record-kv" class="kv-list"></div>
+                  <details class="raw-details">
+                    <summary>Raw JSON Payload</summary>
+                    <pre id="record-payload">{}</pre>
+                  </details>
+                </div>
+
+                <div class="glass-card">
+                  <div class="glass-card-head">
+                    <h3 id="lbl-public-log">Public Log Entry (Zero PII)</h3>
+                    <span class="tag tag-safe">Hashes Only</span>
+                  </div>
+                  <div id="public-log-kv" class="kv-list"></div>
+                  <details class="raw-details">
+                    <summary>Raw Public Leaf JSON</summary>
+                    <pre id="public-log-entry">{}</pre>
+                  </details>
+                </div>
+              </div>
+
+              <div class="hash-diff-card">
+                <div class="hash-grid">
+                  <div class="hash-box">
+                    <span class="hash-label" id="lbl-exp-rec">Expected Record Hash (Public Log)</span>
+                    <code id="expected-record-hash">-</code>
+                  </div>
+                  <div class="hash-box">
+                    <span class="hash-label" id="lbl-act-rec">Actual Record Hash (Dept DB)</span>
+                    <code id="actual-record-hash">-</code>
+                  </div>
+                  <div class="hash-box">
+                    <span class="hash-label" id="lbl-exp-leaf">Expected Leaf Hash</span>
+                    <code id="expected-leaf-hash">-</code>
+                  </div>
+                  <div class="hash-box">
+                    <span class="hash-label" id="lbl-act-leaf">Actual Leaf Hash</span>
+                    <code id="actual-leaf-hash">-</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card tree-card">
+              <div class="tree-header">
+                <div>
+                  <h2 id="lbl-tree-title">Interactive Merkle Tree</h2>
+                  <p class="tree-hint" id="lbl-tree-hint">
+                    Click any leaf node to verify. Tampered records turn the path red all the way to the root.
+                  </p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="dot dot-intact"></i> <span id="lbl-leg-intact">Verified Path</span></span>
+                  <span class="legend-item"><i class="dot dot-changed"></i> <span id="lbl-leg-changed">Tampered Path</span></span>
+                  <span class="legend-item"><i class="dot dot-sibling"></i> <span id="lbl-leg-sibling">Sibling Proof</span></span>
+                </div>
+              </div>
+              <div class="svg-wrap">
+                <svg id="merkle-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Merkle Tree Visualization"></svg>
+              </div>
+            </div>
+
+            <div class="card limits-card" id="honest-limits-panel">
+              <h2 id="lbl-limits-title">Honest Limits &amp; Threat Model</h2>
+              <div class="limits-grid">
+                <div class="limits-col limits-proves">
+                  <h3 id="lbl-proves-title">What Bharat Trust Log Proves</h3>
+                  <ul id="list-proves">
+                    <li>Tamper-evident after logging: silent edits, deletions, or backdating are caught against the signed Merkle root.</li>
+                    <li>Cryptographic inclusion &amp; consistency: Ed25519 checkpoints and RFC 6962 proofs prevent silent history rewrites.</li>
+                    <li>No PII in public log: personal payloads stay in the department DB; only salted SHA-256 hashes are public.</li>
+                  </ul>
+                </div>
+                <div class="limits-col limits-not-proves">
+                  <h3 id="lbl-not-proves-title">What It Does NOT Prove</h3>
+                  <ul id="list-not-proves">
+                    <li>Cannot prove a record was true before it was first logged (initial issuance integrity relies on department authority).</li>
+                    <li>An offline receipt/QR check proves inclusion in a trusted checkpoint, not current global consistency without a fresh witness.</li>
+                    <li>Authorized versioned corrections (v2, revoked) are allowed and transparently appended as new leaves.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Page 2: Attack Arena -->
+      <section id="view-arena" class="view-panel no-print" hidden>
+        <div class="section-head">
+          <h2 class="anton-section">ARENA</h2>
+          <button id="btn-run-arena" class="circle-cta" type="button">RUN<br />1,000</button>
+        </div>
+
+        <div id="arena-container" class="bento-3col">
+          <div class="attack-card">
+            <div class="attack-visual">
+              <span class="attack-num">VECTOR 01</span>
+              <h3>Silent DB Edit</h3>
+              <p>Modifies an owner name directly in SQLite after logging.</p>
+              <div class="blur-overlay">
+                <button class="blur-cta arena-attack-btn" data-attack="edit" type="button">Launch Edit</button>
+              </div>
+            </div>
           </div>
+
+          <div class="attack-card">
+            <div class="attack-visual">
+              <span class="attack-num">VECTOR 02</span>
+              <h3>Record Deletion</h3>
+              <p>Deletes a logged RTI reply from the department database.</p>
+              <div class="blur-overlay">
+                <button class="blur-cta arena-attack-btn" data-attack="delete" type="button">Launch Delete</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="attack-card">
+            <div class="attack-visual">
+              <span class="attack-num">VECTOR 03</span>
+              <h3>Timestamp Backdate</h3>
+              <p>Alters the issuance timestamp of a certificate in the DB.</p>
+              <div class="blur-overlay">
+                <button class="blur-cta arena-attack-btn" data-attack="backdate" type="button">Launch Backdate</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="attack-card">
+            <div class="attack-visual">
+              <span class="attack-num">VECTOR 04</span>
+              <h3>Rebuild Entire Tree</h3>
+              <p>Rewrites history and rebuilds a fresh Merkle tree from scratch.</p>
+              <div class="blur-overlay">
+                <button class="blur-cta arena-attack-btn" data-attack="rebuild_tree" type="button">Launch Rebuild</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="attack-card">
+            <div class="attack-visual">
+              <span class="attack-num">VECTOR 05</span>
+              <h3>Split-View Equivocation</h3>
+              <p>Serves two citizens conflicting signed roots for the same size.</p>
+              <div class="blur-overlay">
+                <button class="blur-cta arena-attack-btn" data-attack="split_view" type="button">Launch Split-View</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="attack-card">
+            <div class="attack-visual">
+              <span class="attack-num">VECTOR 06</span>
+              <h3>Forged Checkpoint Key</h3>
+              <p>Signs a fake Merkle root using an unauthorized Ed25519 key.</p>
+              <div class="blur-overlay">
+                <button class="blur-cta arena-attack-btn" data-attack="forge_signature" type="button">Launch Key Forge</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="arena-single-result" class="arena-result" hidden></div>
+        <div id="arena-scorecard" class="card arena-scorecard" hidden></div>
+      </section>
+
+      <!-- Page 3: Offline QR & Receipt -->
+      <section id="view-qr" class="view-panel" hidden>
+        <div class="section-head no-print">
+          <h2 class="anton-section">RECEIPT</h2>
           <div class="verdict-actions">
-            <button id="btn-gen-qr" class="btn btn-primary" type="button">Generate QR Receipt</button>
-            <button id="btn-print-receipt" class="btn btn-secondary" type="button">Print / Save PDF</button>
-            <button id="btn-download-receipt" class="btn btn-ghost" type="button">Download JSON</button>
+            <button id="btn-gen-qr" class="btn btn-primary" type="button">Generate QR</button>
+            <button id="btn-print-receipt" class="btn btn-secondary" type="button">Print / PDF</button>
+            <button id="btn-download-receipt" class="btn btn-secondary" type="button">Download JSON</button>
           </div>
         </div>
 
-        <div class="print-only-header">
-          <h2>Bharat Trust Log — Official Citizen Verification Receipt</h2>
-          <p id="print-receipt-meta">Record ID: -</p>
-        </div>
-
-        <div id="qr-container" class="qr-layout">
-          <div class="qr-preview-box">
-            <img id="qr-img" alt="Offline Verification QR Code" hidden />
-            <p id="qr-placeholder" class="verdict-summary">Click "Generate QR Receipt" to render the offline QR code.</p>
-            <span id="qr-caption" class="qr-caption"></span>
+        <div class="card printable-receipt" id="printable-receipt">
+          <div class="print-only-header">
+            <h2>Bharat Trust Log — Official Citizen Verification Receipt</h2>
+            <p id="print-receipt-meta">Record ID: -</p>
           </div>
-          <div class="qr-verifier-box no-print">
-            <label for="receipt-json" class="hash-label">Signed Receipt JSON (Editable for Tamper Test)</label>
-            <textarea id="receipt-json" class="receipt-textarea" rows="12" placeholder="Receipt JSON will appear here..."></textarea>
-            <div class="verdict-actions">
-              <button id="btn-verify-offline" class="btn btn-primary" type="button">Verify Offline</button>
-              <span id="offline-verdict-badge" class="verdict-badge" hidden>-</span>
+
+          <div id="qr-container" class="qr-layout">
+            <div class="qr-preview-box">
+              <img id="qr-img" alt="Offline Verification QR Code" hidden />
+              <p id="qr-placeholder" class="verdict-summary">Click "Generate QR" to render the offline QR code.</p>
+              <span id="qr-caption" class="qr-caption"></span>
             </div>
-            <p id="offline-verdict-detail" class="verdict-summary"></p>
+            <div class="qr-verifier-box no-print">
+              <label for="receipt-json" class="hash-label">Signed Receipt JSON (Editable for Tamper Test)</label>
+              <textarea id="receipt-json" class="receipt-textarea" rows="12" placeholder="Receipt JSON will appear here..."></textarea>
+              <div class="verdict-actions">
+                <button id="btn-verify-offline" class="btn btn-primary" type="button">Verify Offline</button>
+                <span id="offline-verdict-badge" class="verdict-badge" hidden>-</span>
+              </div>
+              <p id="offline-verdict-detail" class="verdict-summary"></p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Page 4: 100k Benchmark -->
-    <section id="view-bench" class="view-panel no-print" hidden>
-      <div class="card page-header-card">
-        <div class="verdict-top">
-          <div>
-            <span class="eyebrow">O(log N) Production Scalability</span>
-            <h2 class="page-title">1,00,000-Record Merkle Benchmark</h2>
-            <p class="verdict-summary">Prove sub-second verification at scale: build a 1,00,000-leaf Merkle tree live and verify inclusion + Ed25519 signature under the 2.0s SLA.</p>
+      <!-- Page 4: 100k Benchmark -->
+      <section id="view-bench" class="view-panel no-print" hidden>
+        <div class="section-head">
+          <h2 class="anton-section">SCALE</h2>
+          <button id="btn-run-bench" class="circle-cta" type="button">RUN<br />100K</button>
+        </div>
+
+        <div class="bento-3col">
+          <div class="card bench-info-card">
+            <span class="eyebrow">01 · Compact Proof</span>
+            <h3>~17 Hashes Total</h3>
+            <p class="verdict-summary">Verifying 1 record out of 1,00,000 requires only log₂(N) ≈ 17 sibling hashes—small enough for a QR code.</p>
           </div>
-          <button id="btn-run-bench" class="shiny-cta" type="button">
-            <span class="shiny-cta-label">Run 1,00,000-Record Benchmark</span>
-          </button>
+          <div class="card bench-info-card">
+            <span class="eyebrow">02 · Batch Signing</span>
+            <h3>1 Ed25519 Checkpoint</h3>
+            <p class="verdict-summary">Instead of 1,00,000 slow signatures, only the single top Merkle root is signed per batch.</p>
+          </div>
+          <div class="card bench-info-card">
+            <span class="eyebrow">03 · Sub-Millisecond</span>
+            <h3>&lt; 2,000ms SLA</h3>
+            <p class="verdict-summary">Citizen devices verify inclusion + signature in ~0.3ms without downloading the database.</p>
+          </div>
         </div>
-      </div>
 
-      <div class="bento-3col">
-        <div class="card bench-info-card">
-          <span class="eyebrow">1. Compact Proof</span>
-          <h3>~17 Hashes Total</h3>
-          <p class="verdict-summary">Verifying 1 record out of 1,00,000 requires only log₂(N) ≈ 17 sibling hashes—small enough to fit inside a QR code.</p>
-        </div>
-        <div class="card bench-info-card">
-          <span class="eyebrow">2. Batch Signing</span>
-          <h3>1 Ed25519 Checkpoint</h3>
-          <p class="verdict-summary">Instead of 1,00,000 expensive signatures, only the single top Merkle root is signed per batch.</p>
-        </div>
-        <div class="card bench-info-card">
-          <span class="eyebrow">3. Sub-Millisecond Verify</span>
-          <h3>&lt; 2,000ms SLA</h3>
-          <p class="verdict-summary">Citizen devices verify inclusion + signature in ~0.3ms without scanning or downloading the database.</p>
-        </div>
-      </div>
-
-      <div id="bench-container" class="card arena-scorecard" hidden></div>
-    </section>
+        <div id="bench-container" class="card arena-scorecard" hidden></div>
+      </section>
+    </div>
   </main>
+
+  <!-- Footer (#01472e Forest, #ccd5ae Sage text, 5rem top radius) -->
+  <footer class="footer-band no-print">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-left">
+          <span class="footer-kicker">PUBLIC AUDIT DISPATCH</span>
+          <h3>TAMPER-EVIDENT CIVIC INFRASTRUCTURE</h3>
+          <div class="footer-input-wrap">
+            <input type="text" placeholder="ENTER WITNESS ENDPOINT OR EMAIL" aria-label="Witness endpoint or email" />
+          </div>
+        </div>
+        <div class="footer-right">
+          <div class="footer-col">
+            <h4>MODULES</h4>
+            <ul>
+              <li><a href="#view-checker">CORE MERKLE TREE</a></li>
+              <li><a href="#view-arena">ATTACK ARENA</a></li>
+              <li><a href="#view-qr">OFFLINE VERIFIER</a></li>
+              <li><a href="#view-bench">100K BENCHMARK</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>GUARANTEES</h4>
+            <ul>
+              <li><span>RFC 6962 SHA-256</span></li>
+              <li><span>PYNACL ED25519</span></li>
+              <li><span>ZERO PII PUBLIC LOG</span></li>
+              <li><span>HONEST LIMITS</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2027 BHARAT TRUST LOG · INCURSION 2027 GLASS WALL</span>
+        <span>TAMPER-EVIDENT &amp; PROVABLE · NEVER CLAIMS TAMPER-PROOF</span>
+      </div>
+    </div>
+  </footer>
 
   <!-- Issue New Record Modal -->
   <div id="issue-modal" class="modal-backdrop no-print" hidden>
@@ -352,7 +415,7 @@
           <span class="eyebrow">Live Anchoring</span>
           <h2 id="issue-modal-title">Issue New Government Record</h2>
         </div>
-        <button id="btn-close-modal" class="btn btn-ghost" type="button">Close</button>
+        <button id="btn-close-modal" class="btn btn-secondary" type="button">Close</button>
       </div>
       <form id="issue-form" class="issue-form">
         <label class="form-field">
@@ -384,6 +447,6 @@
     </div>
   </div>
 
-  <script src="/ui/app.js?v=24"></script>
+  <script src="/ui/app.js?v=25"></script>
 </body>
 </html>
