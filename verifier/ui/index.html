@@ -183,9 +183,31 @@
   <section id="view-qr" class="view-panel" hidden>
     <div class="panel-shell">
       <div class="card">
-        <h2>Offline QR Receipt &amp; Standalone Verifier</h2>
-        <p class="verdict-summary">Generate a QR receipt for any record and verify its Ed25519 checkpoint + Merkle proof offline.</p>
-        <div id="qr-container"></div>
+        <div class="verdict-top">
+          <div>
+            <h2>Offline QR Receipt &amp; Standalone Verifier</h2>
+            <p class="verdict-summary">Generate a QR receipt for the selected record and verify its Ed25519 checkpoint + Merkle proof offline. Try editing the JSON below to test tamper detection!</p>
+          </div>
+          <div class="verdict-actions">
+            <button id="btn-gen-qr" class="btn btn-primary" type="button">Generate QR Receipt</button>
+            <button id="btn-download-receipt" class="btn btn-secondary" type="button">Download JSON</button>
+          </div>
+        </div>
+        <div id="qr-container" class="qr-layout">
+          <div class="qr-preview-box">
+            <img id="qr-img" alt="Offline Verification QR Code" hidden />
+            <p id="qr-placeholder" class="verdict-summary">Click "Generate QR Receipt" to render the offline QR code.</p>
+          </div>
+          <div class="qr-verifier-box">
+            <label for="receipt-json" class="hash-label">Signed Receipt JSON (Editable for Tamper Test)</label>
+            <textarea id="receipt-json" class="receipt-textarea" rows="10" placeholder="Receipt JSON will appear here..."></textarea>
+            <div class="verdict-actions">
+              <button id="btn-verify-offline" class="btn btn-primary" type="button">Verify Offline</button>
+              <span id="offline-verdict-badge" class="verdict-badge" hidden>-</span>
+            </div>
+            <p id="offline-verdict-detail" class="verdict-summary"></p>
+          </div>
+        </div>
       </div>
     </div>
   </section>

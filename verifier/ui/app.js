@@ -633,4 +633,66 @@
       }
     });
   }
+
+  // Issue #17: Live QR Code & Offline Verifier
+  const btnGenQr = document.getElementById("btn-gen-qr");
+  const btnDownloadReceipt = document.getElementById("btn-download-receipt");
+  const btnVerifyOffline = document.getElementById("btn-verify-offline");
+  const qrImg = document.getElementById("qr-img");
+  const qrPlaceholder = document.getElementById("qr-placeholder");
+  const receiptTextarea = document.getElementById("receipt-json");
+  const offlineBadge = document.getElementById("offline-verdict-badge");
+  const offlineDetail = document.getElementById("offline-verdict-detail");
+
+  if (btnGenQr) {
+    btnGenQr.addEventListener("click", async () => {
+      const entry = state.entries.find((e) => e.record_id === state.selectedRecordId) || state.entries[0];
+      if (!entry) return;
+      const receipt = await api(`/log/proof/${entry.seq}`);
+      receiptTextarea.value = JSON.stringify(receipt, null, 2);
+      qrImg.src = `/log/qr/${entry.seq}?t=${Date.now()}`;
+      qrImg.hidden = false;
+      if (qrPlaceholder) qrPlaceholder.hidden = true;
+      offlineBadge.hidden = true;
+      offlineDetail.textContent = `Loaded receipt for ${entry.record_id} (seq ${entry.seq}).`;
+    });
+  }
+
+  if (btnDownloadReceipt) {
+    btnDownloadReceipt.addEventListener("click", () => {
+      if (!receiptTextarea.value.trim()) return;
+      const blob = new Blob([receiptTextarea.value], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.selectedRecordId || "receipt"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if (btnVerifyOffline) {
+    btnVerifyOffline.addEventListener("click", async () => {
+      try {
+        const parsed = JSON.parse(receiptTextarea.value);
+        const res = await api("/verify/offline", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(parsed),
+        });
+        offlineBadge.hidden = false;
+        offlineBadge.textContent = res.verdict;
+        offlineBadge.className = `verdict-badge ${res.verdict === "INTACT" ? "verdict-intact" : "verdict-changed"}`;
+        offlineDetail.textContent =
+          res.verdict === "INTACT"
+            ? "Offline check passed: Ed25519 checkpoint signature and Merkle inclusion proof are valid."
+            : `Offline check failed: ${(res.reasons || []).join("; ")}`;
+      } catch (err) {
+        offlineBadge.hidden = false;
+        offlineBadge.textContent = "CHANGED";
+        offlineBadge.className = "verdict-badge verdict-changed";
+        offlineDetail.textContent = `Invalid JSON or verification error: ${err.message}`;
+      }
+    });
+  }
 })();

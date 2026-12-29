@@ -609,6 +609,35 @@ def create_app(
         bounded_clean = max(1, min(clean_trials, 500))
         return run_arena(trials=bounded_trials, clean_trials=bounded_clean)
 
+    @app.get("/log/qr/{seq}")
+    def get_qr_png(seq: int) -> Response:
+        import io
+        import qrcode
+        from fastapi.responses import Response
+        from verifier.qr_gen import encode_compact_receipt
+
+        leaf = state.log_store.get_entry(seq)
+        if leaf is None:
+            raise HTTPException(status_code=404, detail=f"Sequence {seq} not found")
+        receipt = {
+            "leaf": leaf,
+            "leaf_index": seq,
+            "tree_size": state.tree.size,
+            "inclusion_proof": state.tree.inclusion_proof(seq),
+            "checkpoint": state.current_checkpoint(),
+        }
+        compact = encode_compact_receipt(receipt)
+        img = qrcode.make(compact)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        return Response(content=buf.getvalue(), media_type="image/png")
+
+    @app.post("/verify/offline")
+    def verify_offline_payload(receipt: dict[str, Any]) -> dict[str, Any]:
+        from verifier.cli_verify import verify_receipt_offline
+
+        return verify_receipt_offline(receipt)
+
     @app.get("/watchdog/status")
     def watchdog_status() -> dict[str, Any]:
         entries = state.log_store.list_entries(offset=0, limit=10000)

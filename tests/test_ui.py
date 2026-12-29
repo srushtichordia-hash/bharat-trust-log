@@ -170,3 +170,26 @@ def test_arena_endpoints_single_and_batch(tmp_path) -> None:
     assert data["caught"] == 12
     assert data["missed"] == 0
     assert data["false_alarms"] == 0
+
+
+def test_qr_png_and_offline_verify_endpoint(tmp_path) -> None:
+    app = create_app(
+        dept_db_path=tmp_path / "dept.db",
+        log_db_path=tmp_path / "log.db",
+    )
+    client = TestClient(app)
+
+    qr_res = client.get("/log/qr/0")
+    assert qr_res.status_code == 200
+    assert qr_res.headers["content-type"] == "image/png"
+    assert qr_res.content[:8] == b"\x89PNG\r\n\x1a\n"
+
+    receipt = client.get("/log/proof/0").json()
+    ok = client.post("/verify/offline", json=receipt)
+    assert ok.status_code == 200
+    assert ok.json()["verdict"] == "INTACT"
+
+    receipt["leaf"]["record_hash"] = "0" * 64
+    bad = client.post("/verify/offline", json=receipt)
+    assert bad.status_code == 200
+    assert bad.json()["verdict"] == "CHANGED"
