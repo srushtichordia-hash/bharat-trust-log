@@ -537,3 +537,25 @@ body {
   margin: 20px auto;
   padding: 0 20px;
 }
+
+/* Issue #15: Zero-PII Glass Wall Side-by-Side & Legal v2 */
+.verdict-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  background: #1e3a5f;
+  color: #ffffff;
+  border: 1px solid #1e3a5f;
+}
+.btn-primary:hover {
+  opacity: 0.92;
+}
+.glass-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}

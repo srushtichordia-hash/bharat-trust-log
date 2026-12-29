@@ -285,6 +285,25 @@
     );
 
     els.recordPayload.textContent = JSON.stringify(v.record.payload, null, 2);
+    const pubLogEl = document.getElementById("public-log-entry");
+    if (pubLogEl && v.leaf) {
+      pubLogEl.textContent = JSON.stringify(
+        {
+          seq: v.leaf.seq,
+          record_id: v.leaf.record_id,
+          department: v.leaf.department,
+          version: v.leaf.version,
+          status: v.leaf.status,
+          prev_record_hash: v.leaf.prev_record_hash,
+          issued_at: v.leaf.issued_at,
+          record_hash: v.leaf.record_hash,
+          leaf_hash: v.leaf.leaf_hash,
+          pii_stored: false,
+        },
+        null,
+        2
+      );
+    }
     renderMerkleTree();
   }
 
@@ -500,6 +519,32 @@
       renderRecordList();
     });
   });
+
+  const btnLegalV2 = document.getElementById("btn-legal-v2");
+  if (btnLegalV2) {
+    btnLegalV2.addEventListener("click", async () => {
+      if (!state.selectedRecordId) return;
+      const current = await api(`/verify/${encodeURIComponent(state.selectedRecordId)}`);
+      const nextPayload = {
+        ...current.record.payload,
+        legal_correction_version: current.record.version + 1,
+        authorized_note: "Lawful versioned update (v1 -> v2)",
+      };
+      await api(`/dept/records/${encodeURIComponent(state.selectedRecordId)}/correct`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ payload: nextPayload, status: "active" }),
+      });
+      const tree = await api("/log/tree");
+      state.entries = tree.entries;
+      state.levels = tree.levels;
+      els.treeSize.textContent = String(tree.tree_size);
+      els.rootHashShort.textContent = `${tree.root_hash.slice(0, 16)}...`;
+      renderRecordList();
+      await selectRecord(state.selectedRecordId);
+      await refreshWatchdogStatus();
+    });
+  }
 
   els.btnTamper.addEventListener("click", async () => {
     await api("/demo/tamper", {
