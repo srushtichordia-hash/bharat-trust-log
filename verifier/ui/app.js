@@ -397,7 +397,7 @@
         line.setAttribute("y2", p2.y);
         line.setAttribute(
           "stroke",
-          onPath ? (isChanged ? "#dc2626" : "#16a34a") : "#cbd5e1"
+          onPath ? (isChanged ? "#ef233c" : "#10b981") : "rgba(255, 255, 255, 0.16)"
         );
         line.setAttribute("stroke-width", onPath ? "3" : "1.2");
         svg.appendChild(line);
@@ -411,13 +411,13 @@
         const onPath = pathSet.has(key);
         const isSibling = siblingSet.has(key);
 
-        let fill = "#94a3b8";
+        let fill = "#52525b";
         let radius = lvl === 0 ? 7 : 8;
         if (onPath) {
-          fill = isChanged ? "#dc2626" : "#16a34a";
+          fill = isChanged ? "#ef233c" : "#10b981";
           radius = lvl === numLevels - 1 ? 12 : 9;
         } else if (isSibling) {
-          fill = "#d96b27";
+          fill = "#f59e0b";
           radius = 8;
         }
 
@@ -426,7 +426,7 @@
         circle.setAttribute("cy", y);
         circle.setAttribute("r", radius);
         circle.setAttribute("fill", fill);
-        circle.setAttribute("stroke", "#ffffff");
+        circle.setAttribute("stroke", "#09090b");
         circle.setAttribute("stroke-width", "1.8");
         circle.classList.add("tree-node");
 
@@ -449,7 +449,7 @@
           label.setAttribute("text-anchor", "middle");
           label.setAttribute("font-size", "11");
           label.setAttribute("font-weight", "700");
-          label.setAttribute("fill", onPath && isChanged ? "#dc2626" : "#14213d");
+          label.setAttribute("fill", onPath && isChanged ? "#ef233c" : "#f4f4f5");
           label.textContent = onPath && isChanged ? "ROOT (MISMATCH)" : "SIGNED ROOT";
           svg.appendChild(label);
         }
