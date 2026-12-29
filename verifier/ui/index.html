@@ -34,6 +34,23 @@
     </div>
   </header>
 
+  <div id="watchdog-banner" class="watchdog-banner watchdog-intact" role="status" aria-live="polite">
+    <div class="watchdog-left">
+      <span class="watchdog-dot" aria-hidden="true"></span>
+      <strong id="watchdog-title">WATCHDOG: ALL RECORDS INTACT</strong>
+      <span id="watchdog-detail" class="watchdog-detail">Auditing Department DB against signed Public Log</span>
+    </div>
+    <span id="watchdog-count" class="watchdog-count">30 checked · 0 alerts</span>
+  </div>
+
+  <nav class="command-nav" aria-label="Dashboard sections">
+    <button class="nav-tab active" data-view="view-checker" type="button" id="nav-checker">Citizen Checker</button>
+    <button class="nav-tab" data-view="view-arena" type="button" id="nav-arena">Attack Arena</button>
+    <button class="nav-tab" data-view="view-qr" type="button" id="nav-qr">Offline QR &amp; Receipt</button>
+    <button class="nav-tab" data-view="view-bench" type="button" id="nav-bench">100k Benchmark</button>
+  </nav>
+
+  <section id="view-checker" class="view-panel active">
   <main class="layout">
     <aside class="sidebar">
       <div class="panel-header">
@@ -128,6 +145,37 @@
       </div>
     </section>
   </main>
+  </section>
+
+  <section id="view-arena" class="view-panel" hidden>
+    <div class="panel-shell">
+      <div class="card">
+        <h2>Attack Arena (6 Attack Vectors · 1,000-Trial Stress Test)</h2>
+        <p class="verdict-summary">Trigger individual tampering attacks or run the 1,000-trial Attack Arena directly from the dashboard.</p>
+        <div id="arena-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-qr" class="view-panel" hidden>
+    <div class="panel-shell">
+      <div class="card">
+        <h2>Offline QR Receipt &amp; Standalone Verifier</h2>
+        <p class="verdict-summary">Generate a QR receipt for any record and verify its Ed25519 checkpoint + Merkle proof offline.</p>
+        <div id="qr-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-bench" class="view-panel" hidden>
+    <div class="panel-shell">
+      <div class="card">
+        <h2>1,00,000-Record Scale Benchmark</h2>
+        <p class="verdict-summary">Verify inclusion proof latency against a 1,00,000-record Merkle tree (&lt; 2.0s target).</p>
+        <div id="bench-container"></div>
+      </div>
+    </div>
+  </section>
 
   <script src="/ui/app.js"></script>
 </body>

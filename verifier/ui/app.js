@@ -428,6 +428,26 @@
     renderVerification(v);
   }
 
+  async function refreshWatchdogStatus() {
+    const banner = document.getElementById("watchdog-banner");
+    const title = document.getElementById("watchdog-title");
+    const detail = document.getElementById("watchdog-detail");
+    const count = document.getElementById("watchdog-count");
+    if (!banner) return;
+    const status = await api("/watchdog/status");
+    if (status.status === "INTACT") {
+      banner.className = "watchdog-banner watchdog-intact";
+      title.textContent = `WATCHDOG: ALL ${status.checked_records} RECORDS INTACT`;
+      detail.textContent = "Department DB matches signed Public Log Merkle root";
+    } else {
+      banner.className = "watchdog-banner watchdog-alarm";
+      const first = status.alerts[0];
+      title.textContent = `WATCHDOG ALARM: ${status.alert_count} TAMPER DETECTED`;
+      detail.textContent = `${first.type} on ${first.record_id} (seq ${first.seq}) — ${first.detail}`;
+    }
+    count.textContent = `${status.checked_records} checked · ${status.alert_count} alerts`;
+  }
+
   async function loadInitial() {
     const [deptCfg, tree] = await Promise.all([
       api("/config/departments"),
@@ -448,7 +468,21 @@
     if (state.selectedRecordId) {
       await selectRecord(state.selectedRecordId);
     }
+    await refreshWatchdogStatus();
   }
+
+  document.querySelectorAll(".nav-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const targetId = btn.dataset.view;
+      document.querySelectorAll(".view-panel").forEach((panel) => {
+        const active = panel.id === targetId;
+        panel.classList.toggle("active", active);
+        panel.hidden = !active;
+      });
+    });
+  });
 
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -476,6 +510,7 @@
     if (state.selectedRecordId) {
       await selectRecord(state.selectedRecordId);
     }
+    await refreshWatchdogStatus();
   });
 
   els.btnReset.addEventListener("click", async () => {
@@ -489,6 +524,7 @@
     if (state.selectedRecordId) {
       await selectRecord(state.selectedRecordId);
     }
+    await refreshWatchdogStatus();
   });
 
   loadInitial().catch((err) => {

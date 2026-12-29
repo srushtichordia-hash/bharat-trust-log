@@ -455,3 +455,85 @@ body {
 .limits-col li {
   margin-bottom: 0.35rem;
 }
+
+/* Issue #14: Watchdog Banner & Multi-Tab Command Center */
+.watchdog-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 24px;
+  font-size: 13px;
+  border-bottom: 1px solid #e4ddd0;
+}
+.watchdog-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.watchdog-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.watchdog-intact {
+  background: #ecf7f1;
+  color: #157a4c;
+}
+.watchdog-intact .watchdog-dot {
+  background: #157a4c;
+}
+.watchdog-alarm {
+  background: #fef2f2;
+  color: #b42318;
+  border-bottom-color: #fecdca;
+  animation: pulse-alarm 1.2s ease-in-out infinite;
+}
+.watchdog-alarm .watchdog-dot {
+  background: #b42318;
+}
+@keyframes pulse-alarm {
+  0%, 100% { background: #fef2f2; }
+  50% { background: #fee4e2; }
+}
+.watchdog-detail {
+  opacity: 0.9;
+}
+.watchdog-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.command-nav {
+  display: flex;
+  gap: 8px;
+  padding: 10px 24px;
+  background: #faf8f4;
+  border-bottom: 1px solid #e4ddd0;
+  flex-wrap: wrap;
+}
+.nav-tab {
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid #e4ddd0;
+  background: #ffffff;
+  color: #1e3a5f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nav-tab.active {
+  background: #1e3a5f;
+  color: #ffffff;
+  border-color: #1e3a5f;
+}
+.view-panel[hidden] {
+  display: none;
+}
+.panel-shell {
+  max-width: 1120px;
+  margin: 20px auto;
+  padding: 0 20px;
+}

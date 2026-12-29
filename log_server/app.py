@@ -580,6 +580,58 @@ def create_app(
     def get_departments_config() -> dict[str, Any]:
         return {"departments": list(state.departments.values())}
 
+    @app.get("/watchdog/status")
+    def watchdog_status() -> dict[str, Any]:
+        entries = state.log_store.list_entries(offset=0, limit=10000)
+        alerts: list[dict[str, Any]] = []
+        for leaf in entries:
+            rec = state.dept_db.get_record(leaf["record_id"], version=leaf["version"])
+            if rec is None:
+                alerts.append(
+                    {
+                        "type": "DELETE",
+                        "record_id": leaf["record_id"],
+                        "version": leaf["version"],
+                        "seq": leaf["seq"],
+                        "detail": "Record present in Public Log but missing from Department DB",
+                        "expected_hash": leaf["record_hash"],
+                        "actual_hash": None,
+                    }
+                )
+                continue
+            actual_record_hash = compute_record_hash(rec["salt"], rec["payload"])
+            if rec["issued_at"] != leaf["issued_at"]:
+                alerts.append(
+                    {
+                        "type": "BACKDATE",
+                        "record_id": leaf["record_id"],
+                        "version": leaf["version"],
+                        "seq": leaf["seq"],
+                        "detail": f"issued_at mismatch ({rec['issued_at']} != {leaf['issued_at']})",
+                        "expected_hash": leaf["leaf_hash"],
+                        "actual_hash": compute_leaf_hash({**leaf, "issued_at": rec["issued_at"], "record_hash": actual_record_hash}),
+                    }
+                )
+            elif actual_record_hash != leaf["record_hash"]:
+                alerts.append(
+                    {
+                        "type": "EDIT",
+                        "record_id": leaf["record_id"],
+                        "version": leaf["version"],
+                        "seq": leaf["seq"],
+                        "detail": "Department DB payload modified after logging",
+                        "expected_hash": leaf["record_hash"],
+                        "actual_hash": actual_record_hash,
+                    }
+                )
+        return {
+            "status": "INTACT" if not alerts else "ALARM",
+            "checked_records": len(entries),
+            "alert_count": len(alerts),
+            "alerts": alerts,
+            "timestamp": _utc_now(),
+        }
+
     @app.get("/", include_in_schema=False)
     def serve_ui_root() -> FileResponse:
         return FileResponse(UI_DIR / "index.html")
