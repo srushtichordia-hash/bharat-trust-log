@@ -239,6 +239,8 @@
     const filtered = state.entries.filter(
       (e) => state.selectedDept === "all" || e.department === state.selectedDept
     );
+    const countPill = document.getElementById("record-count-pill");
+    if (countPill) countPill.textContent = String(filtered.length);
 
     for (const entry of filtered) {
       const li = document.createElement("li");
@@ -248,11 +250,21 @@
       if (entry.record_id === state.selectedRecordId) {
         btn.classList.add("active");
       }
-      btn.innerHTML = `<span>${entry.record_id}</span><span class="seq-tag">#${entry.seq}</span>`;
+      btn.innerHTML = `<span class="record-id">${entry.record_id}</span><span class="record-meta">seq #${entry.seq} · v${entry.version} (${entry.status})</span>`;
       btn.addEventListener("click", () => selectRecord(entry.record_id));
       li.appendChild(btn);
       els.recordList.appendChild(li);
     }
+  }
+
+  function renderKvList(container, obj) {
+    if (!container || !obj) return;
+    container.innerHTML = Object.entries(obj)
+      .map(([k, val]) => {
+        const display = typeof val === "string" && val.length > 28 ? `${val.slice(0, 18)}...${val.slice(-6)}` : String(val);
+        return `<div class="kv-row"><span class="kv-key">${k.replace(/_/g, " ")}</span><span class="kv-val" title="${String(val)}">${display}</span></div>`;
+      })
+      .join("");
   }
 
   function renderVerification(v) {
@@ -285,24 +297,29 @@
     );
 
     els.recordPayload.textContent = JSON.stringify(v.record.payload, null, 2);
+    renderKvList(document.getElementById("record-kv"), v.record.payload);
     const pubLogEl = document.getElementById("public-log-entry");
     if (pubLogEl && v.leaf) {
-      pubLogEl.textContent = JSON.stringify(
-        {
-          seq: v.leaf.seq,
-          record_id: v.leaf.record_id,
-          department: v.leaf.department,
-          version: v.leaf.version,
-          status: v.leaf.status,
-          prev_record_hash: v.leaf.prev_record_hash,
-          issued_at: v.leaf.issued_at,
-          record_hash: v.leaf.record_hash,
-          leaf_hash: v.leaf.leaf_hash,
-          pii_stored: false,
-        },
-        null,
-        2
-      );
+      const pubView = {
+        seq: v.leaf.seq,
+        record_id: v.leaf.record_id,
+        department: v.leaf.department,
+        version: v.leaf.version,
+        status: v.leaf.status,
+        prev_record_hash: v.leaf.prev_record_hash,
+        issued_at: v.leaf.issued_at,
+        record_hash: v.leaf.record_hash,
+        leaf_hash: v.leaf.leaf_hash,
+        pii_stored: false,
+      };
+      pubLogEl.textContent = JSON.stringify(pubView, null, 2);
+      renderKvList(document.getElementById("public-log-kv"), {
+        seq: pubView.seq,
+        version: `v${pubView.version} (${pubView.status})`,
+        record_hash: pubView.record_hash,
+        leaf_hash: pubView.leaf_hash,
+        personal_data: "NONE (Zero PII)",
+      });
     }
     renderMerkleTree();
   }
@@ -721,6 +738,63 @@
         btnRunBench.disabled = false;
         btnRunBench.textContent = origText;
       }
+    });
+  }
+
+  // Issue #20: Live Issue New Record Modal & Printable Receipt
+  const issueModal = document.getElementById("issue-modal");
+  const btnOpenIssue = document.getElementById("btn-open-issue");
+  const btnCloseModal = document.getElementById("btn-close-modal");
+  const issueForm = document.getElementById("issue-form");
+  const btnPrintReceipt = document.getElementById("btn-print-receipt");
+
+  if (btnOpenIssue && issueModal) {
+    btnOpenIssue.addEventListener("click", () => {
+      issueModal.hidden = false;
+    });
+  }
+  if (btnCloseModal && issueModal) {
+    btnCloseModal.addEventListener("click", () => {
+      issueModal.hidden = true;
+    });
+  }
+  if (issueForm && issueModal) {
+    issueForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const department = document.getElementById("issue-dept").value;
+      const owner = document.getElementById("issue-owner").value.trim();
+      const subject = document.getElementById("issue-subject").value.trim();
+      const notes = document.getElementById("issue-notes").value.trim();
+      const res = await api("/dept/records", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          department,
+          payload: { owner, subject, notes: notes || "Issued via live portal" },
+        }),
+      });
+      issueModal.hidden = true;
+      issueForm.reset();
+      const tree = await api("/log/tree");
+      state.entries = tree.entries;
+      state.levels = tree.levels;
+      els.treeSize.textContent = String(tree.tree_size);
+      els.rootHashShort.textContent = `${tree.root_hash.slice(0, 16)}...`;
+      state.selectedRecordId = res.record.record_id;
+      renderRecordList();
+      await selectRecord(res.record.record_id);
+      await refreshWatchdogStatus();
+    });
+  }
+
+  if (btnPrintReceipt) {
+    btnPrintReceipt.addEventListener("click", () => {
+      const meta = document.getElementById("print-receipt-meta");
+      const cap = document.getElementById("qr-caption");
+      const recId = state.selectedRecordId || "RECORD";
+      if (meta) meta.textContent = `Record ID: ${recId} · Signed Root: ${els.rootHashShort.textContent}`;
+      if (cap) cap.textContent = `${recId} · Verify offline without server`;
+      window.print();
     });
   }
 })();
