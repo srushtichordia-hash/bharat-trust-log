@@ -580,6 +580,35 @@ def create_app(
     def get_departments_config() -> dict[str, Any]:
         return {"departments": list(state.departments.values())}
 
+    @app.post("/arena/attack/{kind}")
+    def run_single_arena_attack(kind: str) -> dict[str, Any]:
+        import random
+        from fastapi.testclient import TestClient
+        from monitor.attacks import ATTACK_REGISTRY
+        from monitor.watchdog import Watchdog
+
+        if kind not in ATTACK_REGISTRY:
+            raise HTTPException(status_code=404, detail=f"Unknown attack type: {kind}")
+
+        sim_app = create_app(dept_db_path=":memory:", log_db_path=":memory:")
+        sim_client = TestClient(sim_app)
+        wd = Watchdog(client=sim_client, dept_db=sim_app.state.service.dept_db)
+        outcome = ATTACK_REGISTRY[kind](sim_app, sim_client, wd, random.Random(42))
+        return {
+            "attack": kind,
+            "caught": outcome.caught,
+            "alarm_type": outcome.alert_type,
+            "detail": outcome.detail,
+        }
+
+    @app.post("/arena/run")
+    def run_arena_endpoint(trials: int = 1000, clean_trials: int = 100) -> dict[str, Any]:
+        from monitor.arena import run_arena
+
+        bounded_trials = max(6, min(trials, 2000))
+        bounded_clean = max(1, min(clean_trials, 500))
+        return run_arena(trials=bounded_trials, clean_trials=bounded_clean)
+
     @app.get("/watchdog/status")
     def watchdog_status() -> dict[str, Any]:
         entries = state.log_store.list_entries(offset=0, limit=10000)

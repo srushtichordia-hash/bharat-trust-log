@@ -575,4 +575,62 @@
   loadInitial().catch((err) => {
     els.verdictSummary.textContent = `Error loading Bharat Trust Log: ${err.message}`;
   });
+
+  // Issue #16: Live Attack Arena handlers
+  const arenaSingle = document.getElementById("arena-single-result");
+  const arenaScorecard = document.getElementById("arena-scorecard");
+
+  document.querySelectorAll(".arena-attack-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const kind = btn.dataset.attack;
+      btn.disabled = true;
+      try {
+        const res = await api(`/arena/attack/${encodeURIComponent(kind)}`, { method: "POST" });
+        arenaSingle.hidden = false;
+        arenaSingle.className = `arena-result ${res.caught ? "arena-caught" : "arena-missed"}`;
+        arenaSingle.innerHTML = `
+          <strong>${res.caught ? "CAUGHT" : "MISSED"} · ${res.attack.toUpperCase()}</strong>
+          <span>Alarm: <code>${res.alarm_type}</code></span>
+          <p>${res.detail}</p>
+        `;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  });
+
+  const btnRunArena = document.getElementById("btn-run-arena");
+  if (btnRunArena) {
+    btnRunArena.addEventListener("click", async () => {
+      btnRunArena.disabled = true;
+      const origText = btnRunArena.textContent;
+      btnRunArena.textContent = "Running 1,000 Attacks...";
+      try {
+        const res = await api("/arena/run?trials=1000&clean_trials=100", { method: "POST" });
+        arenaScorecard.hidden = false;
+        const rows = Object.entries(res.by_attack)
+          .map(
+            ([name, s]) =>
+              `<tr><td><code>${name}</code></td><td>${s.trials}</td><td>${s.caught}</td><td>${s.missed}</td></tr>`
+          )
+          .join("");
+        arenaScorecard.innerHTML = `
+          <div class="arena-kpis">
+            <div class="kpi-box"><span>Total Attacks</span><strong>${res.total_attacks}</strong></div>
+            <div class="kpi-box kpi-good"><span>Caught</span><strong>${res.caught}</strong></div>
+            <div class="kpi-box"><span>Missed</span><strong>${res.missed}</strong></div>
+            <div class="kpi-box kpi-good"><span>False Alarms</span><strong>${res.false_alarms} / ${res.clean_trials}</strong></div>
+            <div class="kpi-box"><span>Duration</span><strong>${res.duration_sec}s</strong></div>
+          </div>
+          <table class="arena-table">
+            <thead><tr><th>Attack Vector</th><th>Trials</th><th>Caught</th><th>Missed</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } finally {
+        btnRunArena.disabled = false;
+        btnRunArena.textContent = origText;
+      }
+    });
+  }
 })();
