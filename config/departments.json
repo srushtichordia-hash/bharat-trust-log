@@ -5,21 +5,62 @@
       "name": "Department of Land Records",
       "name_hi": "भूमि अभिलेख विभाग",
       "name_mr": "भूमी अभिलेख विभाग",
-      "record_prefix": "LAND"
+      "record_prefix": "LAND",
+      "grievance_officer": "Shri Rajesh Deshmukh, IAS",
+      "officer_role": "State Nodal Grievance Officer — Land Records & Revenue",
+      "helpline": "1800-233-4501",
+      "escalation_email": "grievance-land@bharattrust.gov.in",
+      "sla_days": 7
     },
     {
       "id": "rti_replies",
       "name": "RTI Public Information Office",
       "name_hi": "सूचना का अधिकार (RTI) कार्यालय",
       "name_mr": "माहितीचा अधिकार (RTI) कार्यालय",
-      "record_prefix": "RTI"
+      "record_prefix": "RTI",
+      "grievance_officer": "Smt. Ananya Kulkarni",
+      "officer_role": "First Appellate Authority — RTI Public Information",
+      "helpline": "1800-233-4502",
+      "escalation_email": "grievance-rti@bharattrust.gov.in",
+      "sla_days": 5
     },
     {
       "id": "certificates",
       "name": "Civil Certificates & Registry",
       "name_hi": "नागरिक प्रमाणपत्र पंजीयन",
       "name_mr": "नागरी प्रमाणपत्र नोंदणी",
-      "record_prefix": "CERT"
+      "record_prefix": "CERT",
+      "grievance_officer": "Shri Vikramaditya Nair",
+      "officer_role": "Joint Registrar — Civil Certificates & Registry",
+      "helpline": "1800-233-4503",
+      "escalation_email": "grievance-cert@bharattrust.gov.in",
+      "sla_days": 5
+    }
+  ],
+  "expandable_departments": [
+    {
+      "id": "ration_pds",
+      "name": "Food, Civil Supplies & Ration (PDS)",
+      "name_hi": "खाद्य, नागरिक आपूर्ति एवं राशन (PDS)",
+      "name_mr": "अन्न, नागरी पुरवठा व रेशन (PDS)",
+      "record_prefix": "PDS",
+      "grievance_officer": "Smt. Kavita Joshi",
+      "officer_role": "District Supply Grievance Officer — PDS",
+      "helpline": "1800-233-4504",
+      "escalation_email": "grievance-pds@bharattrust.gov.in",
+      "sla_days": 3
+    },
+    {
+      "id": "property_tax",
+      "name": "Municipal Property Tax Registry",
+      "name_hi": "नगरपालिका संपत्ति कर पंजीयन",
+      "name_mr": "महापालिका मालमत्ता कर नोंदणी",
+      "record_prefix": "TAX",
+      "grievance_officer": "Shri Sandeep Gokhale",
+      "officer_role": "Assessor & Collector — Municipal Property Tax",
+      "helpline": "1800-233-4505",
+      "escalation_email": "grievance-tax@bharattrust.gov.in",
+      "sla_days": 7
     }
   ]
 }

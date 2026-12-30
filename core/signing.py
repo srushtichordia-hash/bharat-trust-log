@@ -11,6 +11,9 @@ from nacl.signing import SigningKey, VerifyKey
 from core.models import canonical_bytes
 
 
+DEFAULT_KEY_ID = "btl-key-2027-v1"
+
+
 def generate_keypair() -> tuple[SigningKey, VerifyKey]:
     """Generate a fresh Ed25519 (SigningKey, VerifyKey) pair."""
     signing_key = SigningKey.generate()
@@ -39,11 +42,12 @@ def sign_checkpoint(
     tree_size: int,
     root_hash: str,
     timestamp: str,
+    key_id: str | None = None,
 ) -> dict[str, Any]:
     """Sign a checkpoint over canonical JSON of {log_id, tree_size, root_hash, timestamp}."""
     msg = _checkpoint_payload(log_id, tree_size, root_hash, timestamp)
     signed = signing_key.sign(msg)
-    return {
+    checkpoint: dict[str, Any] = {
         "log_id": log_id,
         "tree_size": tree_size,
         "root_hash": root_hash,
@@ -51,6 +55,9 @@ def sign_checkpoint(
         "signature": base64.b64encode(signed.signature).decode("ascii"),
         "public_key": base64.b64encode(bytes(signing_key.verify_key)).decode("ascii"),
     }
+    if key_id is not None:
+        checkpoint["key_id"] = key_id
+    return checkpoint
 
 
 def verify_checkpoint(checkpoint_dict: dict[str, Any]) -> bool:
