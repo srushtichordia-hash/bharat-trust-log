@@ -2,6 +2,8 @@
 
 **Incursion 2027 · Glass Wall (GovTech & Transparent Governance)**
 
+**Live Demo:** https://bharat-trust-log-phi.vercel.app/
+
 Bharat Trust Log makes secret changes to government records impossible to hide: every record gets a cryptographic fingerprint in a public, add-only Merkle log, and an independent watchdog catches any mismatch.
 
 ---
@@ -18,7 +20,7 @@ Bharat Trust Log makes secret changes to government records impossible to hide: 
 
 ## Verified Results (Observed Locally)
 
-- **Test Suite (`pytest`):** **42/42 passed** across `core`, `log_server`, `monitor`, `verifier`, `bench`, and `ui`.
+- **Test Suite (`pytest`):** **53/53 passed** across `core`, `log_server`, `monitor`, `verifier`, `bench`, and `ui`.
 - **Attack Arena (`1,000` randomized attacks + `100` clean trials):**
   - **1,000 / 1,000 attacks caught** (`0` missed, `100.0%` detection rate in `27.894s`)
   - **0 false alarms** across `100` clean trials
@@ -38,7 +40,7 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Run full test suite (42 tests)
+# 1. Run full test suite (53 tests)
 pytest -v
 
 # 2. Start FastAPI Public Log + Citizen Checker UI
